@@ -23,6 +23,12 @@ namespace KimchiBreaker.Net
         public int TicketStart;
         public int TicketCount;
 
+        /// <summary>고른 캐릭터 번호(<see cref="CharacterCatalog"/>). 화면에서는 <see cref="CharacterProfile"/> 로 쓴다.</summary>
+        public byte Character;
+
+        /// <summary>범위를 확인한 캐릭터 정보.</summary>
+        public CharacterProfile Profile => CharacterCatalog.Get(Character);
+
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref Occupied);
@@ -46,6 +52,7 @@ namespace KimchiBreaker.Net
             serializer.SerializeValue(ref ActiveSkillUsed);
             serializer.SerializeValue(ref TicketStart);
             serializer.SerializeValue(ref TicketCount);
+            serializer.SerializeValue(ref Character);
         }
 
         public bool Equals(PlayerSlot other)
@@ -63,7 +70,8 @@ namespace KimchiBreaker.Net
             return ClientId == other.ClientId && Seat == other.Seat && Name.Equals(other.Name) &&
                    Ready == other.Ready && Wins == other.Wins && RoundKimchi == other.RoundKimchi &&
                    Skill == other.Skill && ActiveSkillUsed == other.ActiveSkillUsed &&
-                   TicketStart == other.TicketStart && TicketCount == other.TicketCount;
+                   TicketStart == other.TicketStart && TicketCount == other.TicketCount &&
+                   Character == other.Character;
         }
 
         public override bool Equals(object obj) => obj is PlayerSlot other && Equals(other);
@@ -280,6 +288,7 @@ namespace KimchiBreaker.Net
                     ActiveSkillUsed = player.ActiveSkillUsed,
                     TicketStart = player.TicketStart,
                     TicketCount = player.TicketCount,
+                    Character = (byte)(CharacterCatalog.IsValid(player.Character) ? player.Character : 0),
                 };
                 slot.Name = ToFixedString(player.Name);
                 snapshot.SetSlot(i, slot);

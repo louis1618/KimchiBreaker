@@ -121,6 +121,8 @@ namespace KimchiBreaker.EditorTools
                 }
             }
 
+            ValidateCharacters(problems);
+
             EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
             if (scenes.Length == 0 || scenes[0].path != MainScenePath || !scenes[0].enabled)
             {
@@ -138,6 +140,56 @@ namespace KimchiBreaker.EditorTools
             }
 
             return problems.Count == 0;
+        }
+
+        static readonly string[] s_CharacterClips = { "Idle", "Walk", "Mix", "Slap_L", "Slap_R", "Cheer", "Surprised", "Sneeze", "HeadWhip" };
+
+        /// <summary>캐릭터 모델마다 뼈(목/머리), 얼굴 재질, 동작 9개가 있는지 확인한다.</summary>
+        static void ValidateCharacters(List<string> problems)
+        {
+            var ids = new List<string>();
+            for (int i = 0; i < KimchiBreaker.Core.CharacterCatalog.PlayableCount; i++)
+            {
+                ids.Add(KimchiBreaker.Core.CharacterCatalog.Get(i).Id);
+            }
+
+            ids.Add(KimchiBreaker.Core.CharacterCatalog.Warrior.Id);
+            foreach (string id in ids)
+            {
+                string path = KimchiBreaker.Presentation.CharacterRig.ResourceFolder + id;
+                var model = Resources.Load<GameObject>(path);
+                if (model == null)
+                {
+                    problems.Add($"캐릭터 모델이 없습니다: Resources/{path}.fbx");
+                    continue;
+                }
+
+                Transform[] bones = model.GetComponentsInChildren<Transform>(true);
+                if (!bones.Any(t => t.name == "neck") || !bones.Any(t => t.name == "head"))
+                {
+                    problems.Add($"{id}: neck/head 뼈를 찾을 수 없습니다(Optimize Game Objects 가 켜져 있으면 끄세요).");
+                }
+
+                bool hasFace = model.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .SelectMany(r => r.sharedMaterials)
+                    .Any(m => m != null && m.name.EndsWith("_Face", StringComparison.Ordinal));
+                if (!hasFace)
+                {
+                    problems.Add($"{id}: 얼굴(_Face) 재질이 없습니다. 표정이 바뀌지 않습니다.");
+                }
+
+                var clipNames = Resources.LoadAll<AnimationClip>(path)
+                    .Where(c => c != null && !c.name.StartsWith("__preview__", StringComparison.Ordinal))
+                    .Select(c => c.name.Substring(c.name.LastIndexOf('|') + 1))
+                    .ToList();
+                foreach (string clip in s_CharacterClips)
+                {
+                    if (!clipNames.Contains(clip))
+                    {
+                        problems.Add($"{id}: '{clip}' 동작이 없습니다.");
+                    }
+                }
+            }
         }
 
         static void BuildWindows(bool development)

@@ -48,6 +48,7 @@ namespace KimchiBreaker.App
             DontDestroyOnLoad(arena);
             CameraDirector cameraDirector = CameraDirector.Create();
             DontDestroyOnLoad(cameraDirector.gameObject);
+            DontDestroyOnLoad(LotteryWarrior.Create().gameObject);
             ui.LoadingMessage = "네트워크 모듈 준비 중...";
             ui.LoadingProgress = 0.5f;
             yield return null;

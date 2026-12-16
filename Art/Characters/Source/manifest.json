@@ -1,0 +1,157 @@
+{
+ "expressions": [
+  "기본",
+  "웃음",
+  "화남",
+  "놀람",
+  "집중",
+  "신남",
+  "재채기",
+  "눈감음"
+ ],
+ "expression_ids": [
+  "neutral",
+  "laugh",
+  "angry",
+  "surprised",
+  "focus",
+  "excited",
+  "sneeze",
+  "blink"
+ ],
+ "characters": [
+  {
+   "id": "granny",
+   "name": "김장 할머니",
+   "desc": "뽀글 파마 + 꽃조끼 + 몸빼. 김장 숙련자.",
+   "tris": 1776,
+   "accent": "#f2c14e",
+   "height": 1.42,
+   "anims": [
+    "Idle",
+    "Mix",
+    "Slap_L",
+    "Slap_R",
+    "Cheer",
+    "Surprised",
+    "Sneeze",
+    "HeadWhip",
+    "Walk"
+   ]
+  },
+  {
+   "id": "visor",
+   "name": "부녀회장 아줌마",
+   "desc": "거대 썬캡 + 형광 등산복. 챙이 시선 방향을 알려줌.",
+   "tris": 1892,
+   "accent": "#4ea8de",
+   "height": 1.471,
+   "anims": [
+    "Idle",
+    "Mix",
+    "Slap_L",
+    "Slap_R",
+    "Cheer",
+    "Surprised",
+    "Sneeze",
+    "HeadWhip",
+    "Walk"
+   ]
+  },
+  {
+   "id": "uncle",
+   "name": "난닝구 삼촌",
+   "desc": "민머리 + 이마 수건 + 난닝구 배. 허리 돌리면 배가 출렁.",
+   "tris": 1436,
+   "accent": "#6bbf59",
+   "height": 1.558,
+   "anims": [
+    "Idle",
+    "Mix",
+    "Slap_L",
+    "Slap_R",
+    "Cheer",
+    "Surprised",
+    "Sneeze",
+    "HeadWhip",
+    "Walk"
+   ]
+  },
+  {
+   "id": "soldier",
+   "name": "휴가 나온 군인 아들",
+   "desc": "까까머리 + 깔깔이 + 츄리닝. 각 잡힌 광클.",
+   "tris": 1348,
+   "accent": "#f28c28",
+   "height": 1.584,
+   "anims": [
+    "Idle",
+    "Mix",
+    "Slap_L",
+    "Slap_R",
+    "Cheer",
+    "Surprised",
+    "Sneeze",
+    "HeadWhip",
+    "Walk"
+   ]
+  },
+  {
+   "id": "hoodie",
+   "name": "끌려온 중2 손주",
+   "desc": "후드 + 한쪽 이어폰. 기본 표정이 '아 왜요…'.",
+   "tris": 1440,
+   "accent": "#e85d75",
+   "height": 1.494,
+   "anims": [
+    "Idle",
+    "Mix",
+    "Slap_L",
+    "Slap_R",
+    "Cheer",
+    "Surprised",
+    "Sneeze",
+    "HeadWhip",
+    "Walk"
+   ]
+  },
+  {
+   "id": "curler",
+   "name": "구루프 며느리",
+   "desc": "구루프 + 체크 앞치마. 고개 흔들면 구루프가 덜렁.",
+   "tris": 1484,
+   "accent": "#a77bdb",
+   "height": 1.49,
+   "anims": [
+    "Idle",
+    "Mix",
+    "Slap_L",
+    "Slap_R",
+    "Cheer",
+    "Surprised",
+    "Sneeze",
+    "HeadWhip",
+    "Walk"
+   ]
+  },
+  {
+   "id": "warrior",
+   "name": "김치전사 (NPC)",
+   "desc": "추첨 담당 밈 캐릭터. 배추잎 망토 + 선글라스.",
+   "tris": 1698,
+   "accent": "#d42a2a",
+   "height": 1.624,
+   "anims": [
+    "Idle",
+    "Mix",
+    "Slap_L",
+    "Slap_R",
+    "Cheer",
+    "Surprised",
+    "Sneeze",
+    "HeadWhip",
+    "Walk"
+   ]
+  }
+ ]
+}

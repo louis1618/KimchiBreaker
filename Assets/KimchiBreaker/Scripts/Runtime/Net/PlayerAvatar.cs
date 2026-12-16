@@ -196,6 +196,7 @@ namespace KimchiBreaker.Net
 
         public override void OnNetworkDespawn()
         {
+            SubscribeMatch(null);
             if (TryGet(OwnerClientId, out PlayerAvatar registered) && registered == this)
             {
                 s_Avatars.Remove(OwnerClientId);
@@ -214,6 +215,7 @@ namespace KimchiBreaker.Net
                 Local = null;
             }
 
+            SubscribeMatch(null);
             m_Visuals?.Dispose();
             base.OnDestroy();
         }
@@ -234,7 +236,119 @@ namespace KimchiBreaker.Net
                 UpdateRemote(Time.deltaTime);
             }
 
+            UpdatePresentation(Time.deltaTime);
             m_Visuals.Tick(Time.deltaTime);
+        }
+
+        void LateUpdate()
+        {
+            if (IsSpawned)
+            {
+                m_Visuals.LateTick();
+            }
+        }
+
+        // ------------------------------------------------------------------ 겉모습(캐릭터/동작/표정)
+
+        // 모든 피어가 이미 동기화된 값(스냅숏, 위치, 타격 신호, 스킬 신호)만 보고 같은 규칙으로 움직이므로
+        // 캐릭터 연출을 위한 추가 네트워크 통신은 없다.
+        Vector3 m_LastVisualPosition;
+        float m_VisualSpeed;
+        int m_LastRoundKimchi = -1;
+        MatchPhase m_LastVisualPhase = MatchPhase.Lobby;
+        MatchNetwork m_SubscribedMatch;
+
+        void UpdatePresentation(float deltaTime)
+        {
+            Vector3 position = transform.position;
+            position.y = 0f;
+            float distance = (position - m_LastVisualPosition).magnitude;
+            m_LastVisualPosition = position;
+            float instant = deltaTime > 0f && distance < 3f ? distance / deltaTime : 0f;
+            m_VisualSpeed = Mathf.Lerp(m_VisualSpeed, instant, 1f - Mathf.Exp(-10f * deltaTime));
+            CharacterAnim locomotion = m_VisualSpeed > 0.4f ? CharacterAnim.Walk : CharacterAnim.Idle;
+
+            MatchNetwork match = MatchNetwork.Instance;
+            SubscribeMatch(match);
+            if (match == null || !match.IsSpawned)
+            {
+                m_Visuals.SetBaseAnim(locomotion);
+                return;
+            }
+
+            MatchSnapshot snapshot = match.Snapshot;
+            if (snapshot.TryFindPlayer(OwnerClientId, out PlayerSlot slot))
+            {
+                m_Visuals.SetCharacter(slot.Character);
+                if (m_LastRoundKimchi >= 0 && slot.RoundKimchi > m_LastRoundKimchi)
+                {
+                    m_Visuals.ShowExpression(Expression.Laugh, 0.8f); // 김치 획득
+                }
+
+                m_LastRoundKimchi = slot.RoundKimchi;
+            }
+
+            bool roundWinner = snapshot.RoundWinnerId == OwnerClientId;
+            bool matchWinner = snapshot.MatchWinnerId == OwnerClientId;
+            bool phaseChanged = snapshot.Phase != m_LastVisualPhase;
+            m_LastVisualPhase = snapshot.Phase;
+
+            switch (snapshot.Phase)
+            {
+                case MatchPhase.Finale:
+                    m_Visuals.SetBaseAnim(matchWinner ? CharacterAnim.Cheer : CharacterAnim.Idle);
+                    m_Visuals.SetBaseExpression(matchWinner ? Expression.Excited : Expression.Surprised);
+                    if (phaseChanged && !matchWinner)
+                    {
+                        m_Visuals.PlayOnce(CharacterAnim.Surprised);
+                    }
+
+                    break;
+
+                case MatchPhase.RoundResult:
+                    m_Visuals.SetBaseAnim(roundWinner ? CharacterAnim.Cheer : CharacterAnim.Idle);
+                    m_Visuals.SetBaseExpression(roundWinner ? Expression.Excited : Expression.Angry);
+                    break;
+
+                case MatchPhase.Lottery:
+                    m_Visuals.SetBaseAnim(CharacterAnim.Idle);
+                    m_Visuals.SetBaseExpression(snapshot.LotteryWinnerId == OwnerClientId ? Expression.Excited : Expression.Focus);
+                    break;
+
+                default:
+                    m_Visuals.SetBaseAnim(locomotion);
+                    m_Visuals.SetBaseExpression(Expression.Neutral);
+                    break;
+            }
+        }
+
+        void SubscribeMatch(MatchNetwork match)
+        {
+            if (m_SubscribedMatch == match)
+            {
+                return;
+            }
+
+            if (m_SubscribedMatch != null)
+            {
+                m_SubscribedMatch.SkillActivated -= HandleSkillActivated;
+            }
+
+            m_SubscribedMatch = match;
+            if (match != null)
+            {
+                match.SkillActivated += HandleSkillActivated;
+            }
+        }
+
+        void HandleSkillActivated(SkillActivation activation)
+        {
+            // 고춧가루: 뿌린 사람을 뺀 모두가 재채기한다.
+            if (activation.Skill == SkillId.PepperPowder && activation.ClientId != OwnerClientId)
+            {
+                m_Visuals.PlayOnce(CharacterAnim.Sneeze);
+                m_Visuals.ShowExpression(Expression.Sneeze, 2.5f);
+            }
         }
 
         // ------------------------------------------------------------------ 소유자 처리

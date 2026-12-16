@@ -62,7 +62,7 @@ namespace KimchiBreaker.Tests
                 int roundBefore = engine.RoundNumber;
                 MatchPhase phaseBefore = engine.Phase;
 
-                switch (random.Next(13))
+                switch (random.Next(14))
                 {
                     case 0:
                         if (id != Host)
@@ -105,6 +105,9 @@ namespace KimchiBreaker.Tests
                         }
 
                         break;
+                    case 13:
+                        engine.TrySetCharacter(id, random.Next(-2, CharacterCatalog.PlayableCount + 2));
+                        break;
                     default:
                         now += random.NextDouble() * 20.0;
                         engine.Tick(now);
@@ -145,6 +148,7 @@ namespace KimchiBreaker.Tests
             Assert.IsTrue(engine.Settings.IsValid, context + " 설정은 항상 유효 범위");
 
             var seats = new HashSet<int>();
+            var characters = new HashSet<int>();
             var ids = new HashSet<ulong>();
             int previousSeat = -1;
             int ticketSum = 0;
@@ -154,6 +158,8 @@ namespace KimchiBreaker.Tests
                 Assert.That(player.Seat, Is.InRange(0, GameRules.MaxPlayers - 1), context);
                 Assert.IsTrue(seats.Add(player.Seat), context + " 좌석 중복");
                 Assert.IsTrue(ids.Add(player.ClientId), context + " 플레이어 중복");
+                Assert.IsTrue(CharacterCatalog.IsValid(player.Character), context + " 캐릭터 범위");
+                Assert.IsTrue(characters.Add(player.Character), context + " 캐릭터 중복");
                 Assert.Greater(player.Seat, previousSeat, context + " 좌석 순 정렬");
                 previousSeat = player.Seat;
 

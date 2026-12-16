@@ -95,6 +95,31 @@ namespace KimchiBreaker.Net
             }
         }
 
+        /// <summary>내 캐릭터를 바꾼다(대기실에서만, 다른 사람이 고르지 않은 캐릭터만).</summary>
+        public void RequestCharacter(int character)
+        {
+            if (IsSpawned && CharacterCatalog.IsValid(character))
+            {
+                SetCharacterRpc((byte)character);
+            }
+        }
+
+        /// <summary>이 PC 에서 보기에 다른 사람이 이미 고른 캐릭터인지(화면 표시용).</summary>
+        public bool IsCharacterTakenByOther(int character)
+        {
+            MatchSnapshot snapshot = Snapshot;
+            ulong me = IsSpawned ? NetworkManager.LocalClientId : GameRules.NoPlayer;
+            for (int i = 0; i < MatchSnapshot.SlotCount; i++)
+            {
+                if (snapshot.TryGetSlot(i, out PlayerSlot slot) && slot.ClientId != me && slot.Character == character)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public void RequestSettings(int targetWins, int roundSeconds)
         {
             if (IsSpawned)
@@ -450,6 +475,25 @@ namespace KimchiBreaker.Net
             {
                 ServerReportViolation(sender, 1.0); // 대기실이 아닐 때의 준비 변경
             }
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        void SetCharacterRpc(byte character, RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            if (!Gate(sender, RequestKind.Lobby))
+            {
+                return;
+            }
+
+            if (!CharacterCatalog.IsValid(character))
+            {
+                ServerReportViolation(sender, 2.0);
+                return;
+            }
+
+            // 대기실이 아니거나 이미 다른 사람이 고른 경우: 동시에 고른 정상 상황일 수 있으므로 조용히 거절한다.
+            m_Engine.TrySetCharacter(sender, character);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]

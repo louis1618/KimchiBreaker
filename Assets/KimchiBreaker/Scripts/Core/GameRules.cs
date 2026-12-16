@@ -7,7 +7,7 @@ namespace KimchiBreaker.Core
     public static class GameRules
     {
         /// <summary>호스트와 클라이언트의 통신 규약 버전. 서로 다르면 접속을 거절한다.</summary>
-        public const int ProtocolVersion = 1;
+        public const int ProtocolVersion = 2; // 2: 캐릭터 선택 추가
 
         public const int MaxPlayers = 4;
 

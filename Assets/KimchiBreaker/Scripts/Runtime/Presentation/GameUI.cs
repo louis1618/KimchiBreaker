@@ -463,7 +463,7 @@ namespace KimchiBreaker.Presentation
         void DrawLobby(MatchNetwork match, MatchSnapshot snapshot)
         {
             bool isHost = match.IsLocalHost;
-            DrawCenteredPanel(700f, 720f, () =>
+            DrawCenteredPanel(760f, 820f, () =>
             {
                 GUILayout.Label("대기실", m_Title);
                 if (m_Session.RoomCode.Length > 0)
@@ -496,9 +496,10 @@ namespace KimchiBreaker.Presentation
                         DrawColorChip(slot.Seat);
                         string role = slot.ClientId == snapshot.HostClientId ? " (방장)" : string.Empty;
                         string me = slot.ClientId == match.NetworkManager.LocalClientId ? " ← 나" : string.Empty;
-                        GUILayout.Label(slot.DisplayName + role + me, m_Label);
+                        GUILayout.Label(slot.DisplayName + role + me, m_Label, GUILayout.Width(300f));
+                        GUILayout.Label(slot.Profile.DisplayName, m_Small, GUILayout.Width(190f));
                         GUILayout.FlexibleSpace();
-                        GUILayout.Label(slot.Ready ? "준비 완료" : "대기 중", m_Label, GUILayout.Width(140f));
+                        GUILayout.Label(slot.Ready ? "준비 완료" : "대기 중", m_Label, GUILayout.Width(120f));
                     }
                     else
                     {
@@ -506,6 +507,28 @@ namespace KimchiBreaker.Presentation
                     }
 
                     GUILayout.EndHorizontal();
+                }
+
+                // 내 캐릭터 고르기(다른 사람이 고른 캐릭터는 건너뛴다. 최종 판정은 서버가 한다)
+                if (match.TryGetLocalPlayer(out PlayerSlot mine))
+                {
+                    GUILayout.Space(8f);
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("◀", m_Button, GUILayout.Width(56f), GUILayout.Height(40f)))
+                    {
+                        int target = NextFreeCharacter(match, mine.Character, -1);
+                        Defer(() => match.RequestCharacter(target));
+                    }
+
+                    GUILayout.Label($"내 캐릭터: {mine.Profile.DisplayName}", m_Label);
+                    if (GUILayout.Button("▶", m_Button, GUILayout.Width(56f), GUILayout.Height(40f)))
+                    {
+                        int target = NextFreeCharacter(match, mine.Character, 1);
+                        Defer(() => match.RequestCharacter(target));
+                    }
+
+                    GUILayout.EndHorizontal();
+                    GUILayout.Label(mine.Profile.Description, m_Small);
                 }
 
                 GUILayout.Space(12f);
@@ -585,6 +608,22 @@ namespace KimchiBreaker.Presentation
                     });
                 }
             });
+        }
+
+        /// <summary>현재 캐릭터에서 <paramref name="step"/> 방향으로 가며 다른 사람이 고르지 않은 첫 캐릭터.</summary>
+        static int NextFreeCharacter(MatchNetwork match, int current, int step)
+        {
+            int count = CharacterCatalog.PlayableCount;
+            for (int i = 1; i <= count; i++)
+            {
+                int candidate = ((current + step * i) % count + count) % count;
+                if (!match.IsCharacterTakenByOther(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return current;
         }
 
         // ------------------------------------------------------------------ 인게임

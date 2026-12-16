@@ -116,6 +116,10 @@ def meta_text(path, guid):
     if ext == ".prefab":
         return ("fileFormatVersion: 2\nguid: {0}\nPrefabImporter:\n  externalObjects: {{}}\n"
                 "  userData: \n  assetBundleName: \n  assetBundleVariant: \n").format(guid)
+    if ext in (".fbx", ".png", ".jpg", ".tga", ".psd", ".glb", ".wav", ".ogg"):
+        # 모델/텍스처/사운드는 GUID 만 정한다. 가져오기 설정은 Unity 가 처음 열 때 기본값과
+        # AssetPostprocessor(예: CharacterImportSettings)로 채워 .meta 에 기록한다.
+        return "fileFormatVersion: 2\nguid: {0}\n".format(guid)
     if ext in (".md", ".txt", ".json"):
         return ("fileFormatVersion: 2\nguid: {0}\nTextScriptImporter:\n  externalObjects: {{}}\n"
                 "  userData: \n  assetBundleName: \n  assetBundleVariant: \n").format(guid)

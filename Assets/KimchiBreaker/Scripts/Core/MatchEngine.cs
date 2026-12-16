@@ -34,6 +34,9 @@ namespace KimchiBreaker.Core
         /// <summary>이번 라운드에 장착된 스킬(추첨 당첨자만 가진다).</summary>
         public SkillId Skill { get; internal set; }
 
+        /// <summary>고른 캐릭터 번호(<see cref="CharacterCatalog"/>). 같은 방에서는 서로 겹치지 않는다.</summary>
+        public int Character { get; internal set; }
+
         /// <summary>액티브 스킬을 이번 라운드에 이미 썼는지.</summary>
         public bool ActiveSkillUsed { get; internal set; }
 
@@ -237,6 +240,7 @@ namespace KimchiBreaker.Core
             string name = TextSanitizer.SanitizeNickname(rawName, "플레이어" + (seat + 1));
             record = new PlayerRecord(clientId, seat, name)
             {
+                Character = FindFreeCharacter(seat),
                 Ready = clientId == m_HostClientId, // 방장은 항상 준비 완료로 취급
             };
 
@@ -271,6 +275,64 @@ namespace KimchiBreaker.Core
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// 캐릭터를 바꾼다. 대기실에서만, 목록에 있는 캐릭터만, 다른 사람이 고르지 않은 캐릭터만 가능하다.
+        /// </summary>
+        public bool TrySetCharacter(ulong clientId, int character)
+        {
+            PlayerRecord player = FindPlayer(clientId);
+            if (player == null || Phase != MatchPhase.Lobby || !CharacterCatalog.IsValid(character))
+            {
+                return false;
+            }
+
+            if (player.Character == character)
+            {
+                return true;
+            }
+
+            if (IsCharacterTaken(character))
+            {
+                return false;
+            }
+
+            player.Character = character;
+            Touch();
+            return true;
+        }
+
+        public bool IsCharacterTaken(int character)
+        {
+            for (int i = 0; i < m_Players.Count; i++)
+            {
+                if (m_Players[i].Character == character)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>좌석 번호와 같은 캐릭터가 비어 있으면 그것을, 아니면 가장 앞의 빈 캐릭터를 고른다.</summary>
+        int FindFreeCharacter(int preferred)
+        {
+            if (CharacterCatalog.IsValid(preferred) && !IsCharacterTaken(preferred))
+            {
+                return preferred;
+            }
+
+            for (int i = 0; i < CharacterCatalog.PlayableCount; i++)
+            {
+                if (!IsCharacterTaken(i))
+                {
+                    return i;
+                }
+            }
+
+            return 0; // 캐릭터 수(6) > 최대 인원(4) 이므로 도달하지 않는다
         }
 
         public bool TrySetReady(ulong clientId, bool ready)

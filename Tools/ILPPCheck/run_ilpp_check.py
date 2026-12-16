@@ -31,12 +31,14 @@ def main():
          "--extra", "Unity.Netcode.Editor.CodeGen", "--cache", args.cache],
         capture_output=True, text=True)
     print(build.stdout.strip())
-    if build.returncode != 0:
-        print(build.stderr.strip())
-        print("빌드 실패로 IL 후처리 검사를 하지 못했습니다.")
-        return 1
-
     out_dir = os.path.join(args.cache, "out")
+    missing = [t for t in TARGETS if not os.path.isfile(os.path.join(out_dir, t + ".dll"))]
+    if missing:
+        print(build.stderr.strip())
+        print("검사 대상 빌드 실패로 IL 후처리 검사를 하지 못했습니다: " + ", ".join(missing))
+        return 1
+    if build.returncode != 0:
+        print("참고: 검사 대상이 아닌 어셈블리의 빌드 오류는 IL 후처리 검사와 무관해 건너뜁니다(위 결과는 compile_check 로 따로 확인).")
     codegen = os.path.join(out_dir, "Unity.Netcode.Editor.CodeGen.dll")
     if not os.path.isfile(codegen):
         print("Netcode 코드 생성기 빌드에 실패했습니다(위 '참고' 항목 확인).")
