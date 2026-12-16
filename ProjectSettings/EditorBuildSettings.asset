@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/KimchiBreaker/Scenes/Main.unity
+    guid: 1ea70054db08a3f474556c279c3cd275
+  - enabled: 1
     path: Assets/Scenes/Intro.unity
     guid: 5c534f72721cf714a8396968fb2b2f95
   - enabled: 1

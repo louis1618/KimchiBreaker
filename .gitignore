@@ -128,3 +128,19 @@ InitTestScene*.unity*
 /Art/**/References/*.jpeg
 /Art/**/References/*.png
 /Art/**/References/*.webp
+
+# Network branch tools (Tools/*) build output
+!/Tools/**/*.csproj
+/Tools/**/bin/
+/Tools/**/obj/
+/Tools/**/TestResults/
+__pycache__/
+*.pyc
+
+# Secrets must never be committed
+*.ulf
+*.alf
+*.keystore
+*.pem
+.env
+.env.*
