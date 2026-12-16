@@ -306,6 +306,26 @@ def find_csc(editor):
     raise SystemExit("에디터에서 C# 컴파일러(csc)를 찾지 못했습니다.")
 
 
+def is_managed_dll(path):
+    """.NET 어셈블리인지(CLI 헤더가 있는지) 확인한다. 네이티브 플러그인 DLL 은 참조하면 안 된다."""
+    import struct
+    try:
+        with open(path, "rb") as f:
+            data = f.read(4096)
+        if data[:2] != b"MZ":
+            return False
+        pe = struct.unpack_from("<I", data, 0x3C)[0]
+        if data[pe:pe + 4] != b"PE\0\0":
+            return False
+        optional = pe + 24
+        magic = struct.unpack_from("<H", data, optional)[0]
+        directories = optional + (96 if magic == 0x10B else 112)
+        rva, size = struct.unpack_from("<II", data, directories + 14 * 8)
+        return rva != 0 and size != 0
+    except (OSError, struct.error):
+        return False
+
+
 def is_auto_referenced_for_editor(meta_path):
     """DLL 의 .meta 설정상 자동 참조 대상이고 에디터에서 쓸 수 있는지."""
     try:
@@ -405,6 +425,12 @@ def main():
             for target in targets:
                 if target and target is not assembly:
                     result.append(target)
+        # Unity 는 ugui 패키지의 TextMeshPro 어셈블리에 UI 어셈블리를 암묵적으로 연결한다.
+        if assembly.owner == "com.unity.ugui" and assembly.name.startswith("Unity.TextMeshPro"):
+            for implicit in ("UnityEngine.UI", "UnityEditor.UI" if assembly.editor_only or ".Editor" in assembly.name else None):
+                target = by_name.get(implicit) if implicit else None
+                if target and target not in result:
+                    result.append(target)
         return result
 
     def defines_for(assembly):
@@ -445,7 +471,7 @@ def main():
                 if name.endswith(".dll"):
                     full = os.path.join(current, name)
                     precompiled.setdefault(name, full)
-                    if precompiled[name] == full and is_auto_referenced_for_editor(full + ".meta"):
+                    if precompiled[name] == full and is_auto_referenced_for_editor(full + ".meta") and is_managed_dll(full):
                         auto_precompiled.append(full)
 
     state = {}
