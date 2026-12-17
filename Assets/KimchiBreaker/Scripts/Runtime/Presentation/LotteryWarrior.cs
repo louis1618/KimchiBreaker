@@ -13,7 +13,7 @@ namespace KimchiBreaker.Presentation
     public sealed class LotteryWarrior : MonoBehaviour
     {
         /// <summary>추첨 시간 중 이 비율이 지나면 당첨을 발표한다(환호).</summary>
-        const float k_RevealFraction = 0.55f;
+        public const float RevealFraction = 0.55f;
 
         CharacterRig m_Rig;
         bool m_Tried;
@@ -53,7 +53,7 @@ namespace KimchiBreaker.Presentation
             MatchSnapshot snapshot = match.Snapshot;
             double duration = snapshot.HasDeadline ? snapshot.PhaseEndTime - snapshot.PhaseStartTime : 0.0;
             double elapsed = match.ServerNow - snapshot.PhaseStartTime;
-            bool revealed = duration <= 0.0 || elapsed >= duration * k_RevealFraction;
+            bool revealed = duration <= 0.0 || elapsed >= duration * RevealFraction;
             bool hasWinner = snapshot.WinningTicket > 0;
 
             m_Rig.SetBase(revealed && hasWinner ? CharacterAnim.Cheer : CharacterAnim.Mix);

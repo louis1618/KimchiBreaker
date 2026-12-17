@@ -123,6 +123,16 @@ namespace KimchiBreaker.EditorTools
 
             ValidateCharacters(problems);
 
+            if (Resources.Load<UnityEngine.UIElements.VisualTreeAsset>("KimchiBreaker/UI/GameUI") == null)
+            {
+                problems.Add("UI 레이아웃이 없습니다: Resources/KimchiBreaker/UI/GameUI.uxml");
+            }
+
+            if (Resources.Load<UnityEngine.UIElements.ThemeStyleSheet>("KimchiBreaker/UI/KimchiTheme") == null)
+            {
+                problems.Add("UI 테마가 없습니다: Resources/KimchiBreaker/UI/KimchiTheme.tss");
+            }
+
             EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
             if (scenes.Length == 0 || scenes[0].path != MainScenePath || !scenes[0].enabled)
             {

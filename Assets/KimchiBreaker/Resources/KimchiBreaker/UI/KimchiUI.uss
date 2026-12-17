@@ -1,0 +1,1447 @@
+/*
+ * Kimchi Breaker UI 테마 — "김장 B급 코믹"
+ * 핑크 김장포대 · 고춧가루 빨강 · 배추 연두 · 옹기 갈색 · 양은대야 은색, 두꺼운 외곽선과 눌리는 입체 버튼.
+ * 기준 해상도 1920x1080 (PanelSettings 가 화면 크기에 맞춰 늘리고 줄인다).
+ * 미리보기: python3 Tools/UIPreview/preview.py (브라우저로 같은 UXML/USS 를 그려 본다)
+ */
+
+:root {
+    --pink: #FF5C93;
+    --pink-dark: #C93A6B;
+    --pink-light: #FFC2D6;
+    --chili: #E8352B;
+    --chili-dark: #A51D17;
+    --cabbage: #8FD14F;
+    --cabbage-dark: #4E8F23;
+    --cabbage-pale: #EEF8D8;
+    --onggi: #5A3825;
+    --onggi-dark: #2E1C12;
+    --onggi-light: #8A5D41;
+    --steel: #E4E8EC;
+    --steel-dark: #9AA3AB;
+    --cream: #FFF4DE;
+    --cream-dark: #E9D6B3;
+    --gold: #FFC93C;
+    --gold-dark: #C68A00;
+    --ink: #2B1A12;
+    --white: #FFFFFF;
+
+    -unity-font-definition: url("Fonts/Jua-Regular.ttf");
+    color: var(--ink);
+    font-size: 24px;
+}
+
+/* ------------------------------------------------------------------ 기본 */
+
+.kb-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.kb-screen {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.kb-hidden {
+    display: none;
+}
+
+.kb-display {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+}
+
+.kb-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.kb-grow {
+    flex-grow: 1;
+}
+
+Label {
+    margin: 0;
+    padding: 0;
+}
+
+/* ------------------------------------------------------------------ 카드(종이 + 옹기 테두리) */
+
+.kb-card {
+    background-color: var(--cream);
+    border-width: 5px;
+    border-color: var(--onggi-dark);
+    border-radius: 26px;
+    padding: 26px 30px;
+}
+
+/* 카드 아래 깔리는 그림자 판 */
+.kb-card-shadow {
+    background-color: rgba(46, 28, 18, 0.55);
+    border-radius: 26px;
+    padding-bottom: 9px;
+}
+
+.kb-ribbon {
+    align-self: center;
+    background-color: var(--chili);
+    border-width: 4px;
+    border-color: var(--onggi-dark);
+    border-radius: 16px;
+    padding: 6px 28px 8px 28px;
+    margin-top: -48px;
+    margin-bottom: 14px;
+    rotate: -2deg;
+}
+
+.kb-ribbon-text {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 34px;
+    color: var(--white);
+    -unity-text-align: middle-center;
+    text-shadow: 0 3px 0 var(--chili-dark);
+}
+
+.kb-section-label {
+    font-size: 20px;
+    color: var(--onggi-light);
+    margin-bottom: 6px;
+    margin-top: 10px;
+}
+
+/* ------------------------------------------------------------------ 버튼 (눌리는 입체) */
+
+.kb-button {
+    margin: 0;
+    padding: 0 26px;
+    min-height: 62px;
+    border-width: 4px;
+    border-bottom-width: 10px;
+    border-radius: 20px;
+    border-color: var(--onggi-dark);
+    background-color: var(--pink);
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 28px;
+    color: var(--white);
+    -unity-text-align: middle-center;
+    text-shadow: 0 2px 0 rgba(46, 28, 18, 0.45);
+    transition-property: scale, translate, background-color, border-bottom-width;
+    transition-duration: 0.08s, 0.08s, 0.12s, 0.08s;
+    cursor: link;
+}
+
+.kb-button:hover {
+    scale: 1.04 1.04;
+    background-color: #FF77A6;
+}
+
+.kb-button:active {
+    translate: 0 5px;
+    border-bottom-width: 5px;
+    scale: 1 1;
+}
+
+.kb-button:disabled {
+    background-color: var(--steel-dark);
+    color: #EEF1F3;
+    scale: 1 1;
+    translate: 0 0;
+    opacity: 0.75;
+}
+
+.kb-button--green {
+    background-color: var(--cabbage);
+    color: var(--onggi-dark);
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+
+.kb-button--green:hover {
+    background-color: #A6E26A;
+}
+
+.kb-button--red {
+    background-color: var(--chili);
+}
+
+.kb-button--red:hover {
+    background-color: #F5524A;
+}
+
+.kb-button--steel {
+    background-color: var(--steel);
+    color: var(--onggi-dark);
+    text-shadow: none;
+}
+
+.kb-button--steel:hover {
+    background-color: var(--white);
+}
+
+.kb-button--big {
+    min-height: 86px;
+    font-size: 40px;
+    border-radius: 26px;
+    border-bottom-width: 12px;
+}
+
+.kb-button--small {
+    min-height: 48px;
+    font-size: 22px;
+    padding: 0 16px;
+    border-radius: 16px;
+    border-bottom-width: 7px;
+}
+
+.kb-button--icon {
+    width: 64px;
+    min-height: 64px;
+    padding: 0;
+}
+
+/* 버튼 안의 꺾쇠(◀ ▶ 대신 도형으로) */
+.kb-chevron {
+    width: 18px;
+    height: 18px;
+    border-left-width: 6px;
+    border-top-width: 6px;
+    border-color: var(--white);
+    align-self: center;
+}
+
+.kb-chevron--left {
+    rotate: -45deg;
+    margin-left: 6px;
+}
+
+.kb-chevron--right {
+    rotate: 135deg;
+    margin-right: 6px;
+}
+
+/* 새로고침(원 + 화살촉) */
+.kb-refresh {
+    width: 26px;
+    height: 26px;
+    border-width: 5px;
+    border-radius: 13px;
+    border-color: var(--onggi-dark);
+    border-top-color: rgba(0, 0, 0, 0);
+    align-self: center;
+}
+
+/* ------------------------------------------------------------------ 입력창 */
+
+.kb-field {
+    margin: 0;
+    padding: 0;
+}
+
+.kb-field > .unity-base-text-field__input,
+.kb-field > .unity-text-field__input {
+    min-height: 58px;
+    padding: 0 20px;
+    background-color: var(--white);
+    border-width: 4px;
+    border-color: var(--onggi-dark);
+    border-radius: 18px;
+    font-size: 26px;
+    color: var(--ink);
+    -unity-font-definition: url("Fonts/Jua-Regular.ttf");
+}
+
+.kb-field:focus > .unity-base-text-field__input,
+.kb-field:focus > .unity-text-field__input {
+    border-color: var(--pink-dark);
+    background-color: #FFF9FB;
+}
+
+.kb-field--code > .unity-base-text-field__input,
+.kb-field--code > .unity-text-field__input {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 30px;
+    letter-spacing: 6px;
+}
+
+/* ------------------------------------------------------------------ 로고 */
+
+.kb-logo {
+    align-items: center;
+}
+
+.kb-logo-kr {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 120px;
+    color: var(--white);
+    -unity-text-outline-width: 4px;
+    -unity-text-outline-color: var(--chili-dark);
+    text-shadow: 0 10px 0 var(--onggi-dark);
+    -unity-text-align: middle-center;
+    rotate: -3deg;
+}
+
+.kb-logo-kr-accent {
+    color: var(--pink);
+}
+
+.kb-logo-en {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 34px;
+    letter-spacing: 14px;
+    color: var(--cabbage);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--onggi-dark);
+    -unity-text-align: middle-center;
+    margin-top: 6px;
+    background-color: var(--onggi-dark);
+    border-radius: 12px;
+    padding: 4px 22px 6px 36px;
+}
+
+/* ------------------------------------------------------------------ 로딩 */
+
+.kb-loading {
+    background-color: var(--pink);
+    align-items: center;
+    justify-content: center;
+}
+
+.kb-loading-stripes {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    opacity: 0.18;
+}
+
+.kb-loading-bar {
+    width: 720px;
+    height: 46px;
+    margin-top: 70px;
+    background-color: var(--onggi-dark);
+    border-width: 5px;
+    border-color: var(--onggi-dark);
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.kb-loading-fill {
+    height: 100%;
+    width: 10%;
+    background-color: var(--cabbage);
+    border-radius: 18px;
+    border-right-width: 6px;
+    border-color: var(--cabbage-dark);
+    transition-property: width;
+    transition-duration: 0.25s;
+}
+
+.kb-loading-message {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    margin-top: 18px;
+    font-size: 34px;
+    color: var(--white);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--onggi-dark);
+}
+
+.kb-loading-tip {
+    margin-top: 14px;
+    font-size: 24px;
+    color: var(--onggi-dark);
+    background-color: rgba(255, 244, 222, 0.85);
+    border-radius: 14px;
+    padding: 8px 22px;
+}
+
+/* ------------------------------------------------------------------ 메인 메뉴 */
+
+.kb-menu {
+    flex-direction: row;
+    padding: 64px 90px;
+    justify-content: space-between;
+}
+
+.kb-menu-left {
+    width: 700px;
+    justify-content: center;
+}
+
+.kb-menu-left .kb-logo {
+    margin-bottom: 40px;
+}
+
+.kb-menu-card {
+    width: 640px;
+    align-self: center;
+}
+
+.kb-visibility {
+    flex-direction: row;
+    margin: 10px 0 14px 0;
+    background-color: var(--cream-dark);
+    border-radius: 20px;
+    padding: 6px;
+}
+
+.kb-seg {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 50px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 16px;
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 24px;
+    color: var(--onggi-light);
+    -unity-text-align: middle-center;
+    transition-property: background-color, color;
+    transition-duration: 0.12s;
+}
+
+.kb-seg--on {
+    background-color: var(--white);
+    color: var(--pink-dark);
+    border-width: 3px;
+    border-color: var(--onggi-dark);
+}
+
+.kb-join-row {
+    flex-direction: row;
+    margin-top: 16px;
+}
+
+.kb-join-row .kb-field {
+    flex-grow: 1;
+    margin-right: 12px;
+}
+
+.kb-notice {
+    margin-top: 14px;
+    padding: 10px 16px;
+    background-color: #FFF0B8;
+    border-width: 3px;
+    border-color: var(--gold-dark);
+    border-radius: 14px;
+    font-size: 20px;
+    color: #6B4A00;
+    white-space: normal;
+}
+
+.kb-dev {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-width: 3px;
+    border-color: var(--cream-dark);
+    border-radius: 16px;
+}
+
+.kb-dev-title {
+    font-size: 18px;
+    color: var(--steel-dark);
+    margin-bottom: 8px;
+}
+
+.kb-dev .kb-row {
+    margin-top: 8px;
+}
+
+.kb-dev .kb-field {
+    flex-grow: 1;
+    margin-right: 10px;
+}
+
+.kb-dev .kb-button {
+    margin-left: 8px;
+}
+
+.kb-menu-right {
+    width: 620px;
+    justify-content: center;
+}
+
+.kb-rooms-card {
+    height: 640px;
+}
+
+.kb-rooms-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.kb-rooms-title {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 34px;
+    flex-grow: 1;
+}
+
+.kb-room-list {
+    flex-grow: 1;
+}
+
+.kb-room {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background-color: var(--white);
+    border-width: 3px;
+    border-color: var(--cream-dark);
+    border-radius: 18px;
+}
+
+.kb-room:hover {
+    border-color: var(--pink);
+}
+
+.kb-room-name {
+    flex-grow: 1;
+    font-size: 26px;
+}
+
+.kb-room-count {
+    font-size: 20px;
+    color: var(--white);
+    background-color: var(--onggi);
+    border-radius: 12px;
+    padding: 4px 12px;
+    margin-right: 12px;
+}
+
+.kb-empty {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.kb-empty-icon {
+    width: 120px;
+    height: 84px;
+    background-color: var(--steel);
+    border-width: 5px;
+    border-color: var(--steel-dark);
+    border-bottom-left-radius: 60px;
+    border-bottom-right-radius: 60px;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.kb-empty-text {
+    font-size: 24px;
+    color: var(--onggi-light);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* ------------------------------------------------------------------ 진행 중(모달) */
+
+.kb-modal {
+    background-color: rgba(46, 28, 18, 0.62);
+    align-items: center;
+    justify-content: center;
+}
+
+.kb-busy-card {
+    width: 560px;
+    align-items: center;
+}
+
+.kb-spinner {
+    width: 86px;
+    height: 86px;
+    border-width: 12px;
+    border-radius: 43px;
+    border-color: var(--pink-light);
+    border-top-color: var(--chili);
+    border-right-color: var(--chili);
+    margin: 10px 0 22px 0;
+}
+
+.kb-busy-message {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 34px;
+    margin-bottom: 24px;
+    -unity-text-align: middle-center;
+}
+
+/* ------------------------------------------------------------------ 대기실 */
+
+.kb-lobby {
+    padding: 36px 48px;
+    justify-content: space-between;
+}
+
+.kb-lobby-top {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.kb-code-chip {
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--onggi-dark);
+    border-radius: 22px;
+    padding: 12px 14px 12px 24px;
+    border-width: 4px;
+    border-color: var(--onggi-dark);
+}
+
+.kb-code-caption {
+    font-size: 20px;
+    color: var(--cream-dark);
+    margin-right: 14px;
+}
+
+.kb-code {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 46px;
+    letter-spacing: 8px;
+    color: var(--gold);
+    margin-right: 18px;
+}
+
+.kb-badge {
+    font-size: 20px;
+    padding: 6px 16px;
+    border-radius: 14px;
+    border-width: 3px;
+    border-color: var(--onggi-dark);
+    background-color: var(--cabbage);
+    color: var(--onggi-dark);
+    margin-left: 14px;
+}
+
+.kb-badge--private {
+    background-color: var(--pink-light);
+}
+
+.kb-lobby-title {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 54px;
+    color: var(--white);
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: var(--onggi-dark);
+    text-shadow: 0 6px 0 var(--onggi-dark);
+}
+
+.kb-lobby-bottom {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.kb-seats {
+    flex-direction: row;
+    flex-grow: 1;
+    align-items: flex-end;
+}
+
+.kb-seat {
+    width: 268px;
+    height: 250px;
+    margin-right: 18px;
+    background-color: var(--cream);
+    border-width: 5px;
+    border-color: var(--onggi-dark);
+    border-radius: 24px;
+    overflow: hidden;
+    transition-property: translate;
+    transition-duration: 0.2s;
+}
+
+.kb-seat--empty {
+    background-color: rgba(255, 244, 222, 0.45);
+    border-color: rgba(46, 28, 18, 0.5);
+}
+
+.kb-seat--me {
+    translate: 0 -14px;
+    border-color: var(--chili);
+}
+
+.kb-seat-band {
+    height: 62px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 16px;
+    border-bottom-width: 5px;
+    border-color: var(--onggi-dark);
+}
+
+.kb-seat-number {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 30px;
+    color: var(--white);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--onggi-dark);
+    flex-grow: 1;
+}
+
+.kb-tag {
+    font-size: 17px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    margin-left: 6px;
+    background-color: var(--onggi-dark);
+    color: var(--gold);
+}
+
+.kb-tag--me {
+    background-color: var(--white);
+    color: var(--chili);
+}
+
+.kb-seat-body {
+    padding: 14px 18px;
+    flex-grow: 1;
+    justify-content: space-between;
+}
+
+.kb-seat-name {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 30px;
+    margin-bottom: 4px;
+}
+
+.kb-seat-char {
+    font-size: 20px;
+    color: var(--onggi-light);
+}
+
+.kb-ready {
+    align-self: flex-start;
+    font-size: 20px;
+    padding: 6px 14px;
+    border-radius: 14px;
+    border-width: 3px;
+    border-color: var(--onggi-dark);
+    background-color: var(--steel);
+    color: var(--onggi-dark);
+}
+
+.kb-ready--on {
+    background-color: var(--cabbage);
+}
+
+.kb-seat-empty-text {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    font-size: 24px;
+    color: rgba(46, 28, 18, 0.55);
+}
+
+.kb-lobby-side {
+    width: 520px;
+}
+
+.kb-lobby-side > * {
+    margin-top: 16px;
+}
+
+.kb-char-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.kb-char-info {
+    flex-grow: 1;
+    align-items: center;
+    padding: 0 10px;
+}
+
+.kb-char-name {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 36px;
+    -unity-text-align: middle-center;
+}
+
+.kb-char-desc {
+    font-size: 19px;
+    color: var(--onggi-light);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-top: 4px;
+}
+
+.kb-stepper {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.kb-stepper-label {
+    flex-grow: 1;
+    font-size: 24px;
+}
+
+.kb-stepper-value {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    width: 130px;
+    font-size: 34px;
+    -unity-text-align: middle-center;
+}
+
+.kb-minus, .kb-plus {
+    width: 22px;
+    height: 6px;
+    background-color: var(--white);
+    border-radius: 3px;
+    align-self: center;
+}
+
+.kb-plus-v {
+    position: absolute;
+    left: 8px;
+    top: -8px;
+    width: 6px;
+    height: 22px;
+    background-color: var(--white);
+    border-radius: 3px;
+}
+
+.kb-hint {
+    font-size: 19px;
+    color: var(--white);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: var(--onggi-dark);
+    margin-top: 8px;
+}
+
+/* ------------------------------------------------------------------ 인게임 HUD */
+
+.kb-hud-top {
+    position: absolute;
+    left: 24px; right: 24px; top: 20px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.kb-chips {
+    flex-direction: row;
+    width: 700px;
+}
+
+.kb-chips--right {
+    justify-content: flex-end;
+}
+
+.kb-chip {
+    width: 330px;
+    height: 92px;
+    flex-direction: row;
+    margin-right: 14px;
+    background-color: var(--cream);
+    border-width: 4px;
+    border-bottom-width: 8px;
+    border-color: var(--onggi-dark);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.kb-chips--right .kb-chip {
+    margin-right: 0;
+    margin-left: 14px;
+}
+
+.kb-chip--me {
+    border-color: var(--chili);
+}
+
+.kb-chip-band {
+    width: 22px;
+    border-right-width: 4px;
+    border-color: var(--onggi-dark);
+}
+
+.kb-chip-body {
+    flex-grow: 1;
+    padding: 6px 12px;
+    justify-content: center;
+}
+
+.kb-chip-name {
+    font-size: 22px;
+}
+
+.kb-pips {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.kb-pip {
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    margin-right: 4px;
+    border-width: 3px;
+    border-color: var(--onggi-dark);
+    background-color: var(--white);
+}
+
+.kb-pip--on {
+    background-color: var(--gold);
+}
+
+.kb-chip-score {
+    width: 96px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--chili);
+    border-left-width: 4px;
+    border-color: var(--onggi-dark);
+}
+
+.kb-chip-kimchi {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 44px;
+    color: var(--white);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--chili-dark);
+    -unity-text-align: middle-center;
+    transition-property: scale;
+    transition-duration: 0.15s;
+}
+
+.kb-chip-kimchi--bump {
+    scale: 1.35 1.35;
+}
+
+.kb-chip-caption {
+    font-size: 15px;
+    color: var(--pink-light);
+    margin-top: -6px;
+}
+
+.kb-timer-wrap {
+    align-items: center;
+}
+
+.kb-timer {
+    min-width: 230px;
+    height: 112px;
+    background-color: var(--onggi-dark);
+    border-width: 6px;
+    border-color: var(--cream);
+    border-radius: 56px;
+    align-items: center;
+    justify-content: center;
+    transition-property: background-color, scale;
+    transition-duration: 0.2s;
+}
+
+.kb-timer--danger {
+    background-color: var(--chili);
+    scale: 1.08 1.08;
+}
+
+.kb-timer-text {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 72px;
+    color: var(--cream);
+    -unity-text-align: middle-center;
+}
+
+.kb-round-label {
+    margin-top: 8px;
+    font-size: 22px;
+    color: var(--white);
+    background-color: rgba(46, 28, 18, 0.72);
+    border-radius: 14px;
+    padding: 4px 16px;
+}
+
+/* 조준점: 빨간 고무장갑 색 고리 + 가운데 점 */
+.kb-crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 56px;
+    height: 56px;
+    margin-left: -28px;
+    margin-top: -28px;
+    border-width: 5px;
+    border-radius: 28px;
+    border-color: rgba(255, 255, 255, 0.92);
+    align-items: center;
+    justify-content: center;
+    transition-property: scale, border-color;
+    transition-duration: 0.08s;
+}
+
+.kb-crosshair--hit {
+    scale: 0.72 0.72;
+    border-color: var(--chili);
+}
+
+.kb-crosshair-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: var(--chili);
+    border-width: 2px;
+    border-color: var(--white);
+}
+
+.kb-kimchi-pop {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 300px;
+    margin-left: -150px;
+    margin-top: -150px;
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 54px;
+    color: var(--white);
+    -unity-text-outline-width: 3px;
+    -unity-text-outline-color: var(--chili-dark);
+    -unity-text-align: middle-center;
+    opacity: 0;
+    transition-property: opacity, translate, scale;
+    transition-duration: 0.45s;
+}
+
+.kb-kimchi-pop--show {
+    opacity: 1;
+    translate: 0 -40px;
+    scale: 1.2 1.2;
+    transition-duration: 0.08s;
+}
+
+.kb-skill {
+    position: absolute;
+    bottom: 28px;
+    width: 470px;
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 22px;
+}
+
+.kb-skill--passive {
+    left: 28px;
+}
+
+.kb-skill--active {
+    right: 28px;
+}
+
+.kb-skill-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    border-width: 4px;
+    border-color: var(--onggi-dark);
+    background-color: var(--cabbage);
+    margin-right: 16px;
+    align-items: center;
+    justify-content: center;
+}
+
+.kb-skill--active .kb-skill-icon {
+    background-color: var(--chili);
+}
+
+.kb-skill-icon-text {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 30px;
+    color: var(--white);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--onggi-dark);
+}
+
+.kb-skill-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.kb-skill-type {
+    font-size: 17px;
+    color: var(--onggi-light);
+}
+
+.kb-skill-name {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 30px;
+}
+
+.kb-skill-desc {
+    font-size: 18px;
+    color: var(--onggi-light);
+    white-space: normal;
+}
+
+.kb-keys {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.kb-key {
+    font-size: 18px;
+    padding: 2px 10px;
+    margin-right: 6px;
+    border-width: 3px;
+    border-bottom-width: 5px;
+    border-radius: 8px;
+    border-color: var(--onggi-dark);
+    background-color: var(--white);
+}
+
+.kb-skill--used {
+    opacity: 0.5;
+}
+
+.kb-nametags {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.kb-nametag {
+    position: absolute;
+    font-size: 22px;
+    padding: 3px 14px;
+    border-radius: 14px;
+    border-width: 3px;
+    border-color: var(--onggi-dark);
+    background-color: rgba(255, 244, 222, 0.92);
+    -unity-text-align: middle-center;
+}
+
+/* 라운드 시작 카운트다운 */
+.kb-countdown {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.kb-countdown-text {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 240px;
+    color: var(--white);
+    -unity-text-outline-width: 6px;
+    -unity-text-outline-color: var(--chili-dark);
+    text-shadow: 0 14px 0 var(--onggi-dark);
+    -unity-text-align: middle-center;
+    transition-property: scale, opacity;
+    transition-duration: 0.18s;
+}
+
+.kb-countdown-text--pop {
+    scale: 1.35 1.35;
+    opacity: 0.6;
+    transition-duration: 0s;
+}
+
+.kb-countdown-sub {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 40px;
+    color: var(--white);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: var(--onggi-dark);
+}
+
+/* ------------------------------------------------------------------ 정산/결과/추첨 패널 */
+
+.kb-center {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.kb-result {
+    width: 1080px;
+    padding-top: 40px;
+}
+
+.kb-result-sub {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 34px;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.kb-result-row {
+    flex-direction: row;
+    align-items: center;
+    height: 78px;
+    padding: 0 18px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+    background-color: var(--white);
+    border-width: 3px;
+    border-color: var(--cream-dark);
+}
+
+.kb-result-row--winner {
+    background-color: #FFF3C4;
+    border-color: var(--gold-dark);
+}
+
+.kb-rank {
+    width: 54px;
+    height: 54px;
+    border-radius: 27px;
+    background-color: var(--steel);
+    border-width: 3px;
+    border-color: var(--onggi-dark);
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 28px;
+    -unity-text-align: middle-center;
+    margin-right: 14px;
+}
+
+.kb-rank--1 {
+    background-color: var(--gold);
+}
+
+.kb-result-band {
+    width: 12px;
+    height: 46px;
+    border-radius: 6px;
+    margin-right: 14px;
+}
+
+.kb-result-name {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 30px;
+    width: 260px;
+}
+
+.kb-result-char {
+    font-size: 20px;
+    color: var(--onggi-light);
+    width: 220px;
+}
+
+.kb-result-stat {
+    width: 150px;
+    align-items: center;
+}
+
+.kb-result-stat-value {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 34px;
+    color: var(--chili);
+}
+
+.kb-result-stat-caption {
+    font-size: 15px;
+    color: var(--onggi-light);
+    margin-top: -4px;
+}
+
+.kb-result-footer {
+    margin-top: 12px;
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    color: var(--onggi);
+}
+
+.kb-lottery {
+    width: 860px;
+    align-items: center;
+    padding-top: 40px;
+}
+
+.kb-jar-count {
+    font-size: 26px;
+    color: var(--onggi-light);
+    margin-bottom: 18px;
+}
+
+.kb-ticket {
+    width: 380px;
+    height: 200px;
+    background-color: var(--gold);
+    border-width: 6px;
+    border-color: var(--onggi-dark);
+    border-radius: 22px;
+    align-items: center;
+    justify-content: center;
+    rotate: 3deg;
+    transition-property: scale, rotate;
+    transition-duration: 0.3s;
+}
+
+.kb-ticket--hidden {
+    scale: 0.6 0.6;
+    rotate: -10deg;
+}
+
+.kb-ticket-caption {
+    font-size: 22px;
+    color: var(--onggi);
+}
+
+.kb-ticket-number {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 110px;
+    color: var(--onggi-dark);
+    -unity-text-align: middle-center;
+}
+
+.kb-lottery-winner {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    margin-top: 26px;
+    font-size: 40px;
+    -unity-text-align: middle-center;
+}
+
+.kb-reward {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 16px;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background-color: var(--white);
+    border-width: 4px;
+    border-color: var(--cabbage-dark);
+    width: 680px;
+}
+
+/* ------------------------------------------------------------------ 피날레 */
+
+.kb-finale {
+    align-items: center;
+    padding-top: 60px;
+}
+
+.kb-finale-label {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 44px;
+    color: var(--onggi-dark);
+    background-color: var(--gold);
+    border-width: 5px;
+    border-color: var(--onggi-dark);
+    border-radius: 18px;
+    padding: 4px 30px 8px 30px;
+    rotate: -3deg;
+}
+
+.kb-finale-name {
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 110px;
+    color: var(--white);
+    -unity-text-outline-width: 5px;
+    -unity-text-outline-color: var(--chili-dark);
+    text-shadow: 0 10px 0 var(--onggi-dark);
+    margin-top: 10px;
+}
+
+.kb-finale-char {
+    font-size: 28px;
+    color: var(--white);
+    background-color: rgba(46, 28, 18, 0.7);
+    border-radius: 14px;
+    padding: 4px 18px;
+}
+
+.kb-finale-actions {
+    position: absolute;
+    bottom: 56px;
+    left: 0; right: 0;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.kb-finale-actions .kb-button {
+    margin: 0 12px;
+    min-width: 330px;
+}
+
+.kb-finale-wait {
+    font-size: 26px;
+    color: var(--white);
+    background-color: rgba(46, 28, 18, 0.72);
+    border-radius: 16px;
+    padding: 8px 20px;
+    margin-right: 16px;
+}
+
+.kb-confetti {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    overflow: hidden;
+}
+
+.kb-confetto {
+    position: absolute;
+    width: 18px;
+    height: 30px;
+    border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ 일시 메뉴, 알림 */
+
+.kb-pause-card {
+    width: 520px;
+    padding-top: 44px;
+}
+
+.kb-pause-card .kb-button {
+    margin-top: 14px;
+}
+
+.kb-toast {
+    position: absolute;
+    top: 26px;
+    left: 0; right: 0;
+    align-items: center;
+    opacity: 0;
+    translate: 0 -30px;
+    transition-property: opacity, translate;
+    transition-duration: 0.25s;
+}
+
+.kb-toast--show {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.kb-toast-box {
+    flex-direction: row;
+    align-items: center;
+    max-width: 1100px;
+    padding: 14px 26px 14px 14px;
+    background-color: var(--white);
+    border-width: 4px;
+    border-bottom-width: 8px;
+    border-color: var(--onggi-dark);
+    border-radius: 20px;
+}
+
+.kb-toast-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: var(--chili);
+    margin-right: 14px;
+    -unity-font-definition: url("Fonts/BlackHanSans-Regular.ttf");
+    font-size: 30px;
+    color: var(--white);
+    -unity-text-align: middle-center;
+}
+
+.kb-toast-text {
+    font-size: 24px;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+/* ------------------------------------------------------------------ 세부 조정 */
+
+.kb-result-stat .kb-pips {
+    margin-top: 12px;
+    margin-bottom: 10px;
+    height: 16px;
+}
+
+.kb-result-stat--wins {
+    min-width: 200px;
+}
+
+.kb-lobby-side .kb-button--small {
+    min-height: 56px;
+}

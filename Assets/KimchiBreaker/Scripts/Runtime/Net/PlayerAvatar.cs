@@ -84,8 +84,15 @@ namespace KimchiBreaker.Net
         /// </summary>
         public void SetThirdPersonView(bool thirdPerson)
         {
-            m_Visuals.SetFirstPerson(IsOwner && !thirdPerson);
+            bool firstPerson = IsOwner && !thirdPerson;
+            if (firstPerson != m_FirstPersonView)
+            {
+                m_FirstPersonView = firstPerson;
+                m_Visuals.SetFirstPerson(firstPerson);
+            }
         }
+
+        bool m_FirstPersonView;
 
         // ------------------------------------------------------------------ 서버 생성
 
@@ -170,7 +177,9 @@ namespace KimchiBreaker.Net
         public override void OnNetworkSpawn()
         {
             s_Avatars[OwnerClientId] = this;
-            m_Visuals.SetFirstPerson(IsOwner);
+            // 처음에는 대기실 탑뷰이므로 내 캐릭터도 보이게 둔다. 1인칭 전환은 CameraDirector 가 한다.
+            m_FirstPersonView = false;
+            m_Visuals.SetFirstPerson(false);
             m_Visuals.SetSeatColor(m_Seat.Value);
 
             if (IsServer)

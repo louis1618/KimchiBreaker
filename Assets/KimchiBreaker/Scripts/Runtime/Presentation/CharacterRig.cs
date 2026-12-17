@@ -37,8 +37,13 @@ namespace KimchiBreaker.Presentation
         const float k_Fade = 0.12f;
         const float k_OneShotFade = 0.05f;
 
-        static readonly int s_BaseMapSt = Shader.PropertyToID("_BaseMap_ST");
-        static readonly int s_MainTexSt = Shader.PropertyToID("_MainTex_ST");
+        static readonly int s_BaseMap = Shader.PropertyToID("_BaseMap");
+        static readonly int s_MainTex = Shader.PropertyToID("_MainTex");
+        static readonly int s_BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int s_Color = Shader.PropertyToID("_Color");
+        static readonly int s_Cull = Shader.PropertyToID("_Cull");
+        static readonly int s_Smoothness = Shader.PropertyToID("_Smoothness");
+        static readonly int s_Metallic = Shader.PropertyToID("_Metallic");
         static readonly string[] s_AnimNames = Enum.GetNames(typeof(CharacterAnim));
         static readonly Dictionary<string, Correction> s_Corrections = new Dictionary<string, Correction>();
 
@@ -46,7 +51,8 @@ namespace KimchiBreaker.Presentation
         readonly Renderer[] m_Renderers;
         readonly SkinnedMeshRenderer m_FaceRenderer;
         readonly int m_FaceMaterialIndex = -1;
-        readonly MaterialPropertyBlock m_FaceBlock = new MaterialPropertyBlock();
+        readonly List<Material> m_OwnedMaterials = new List<Material>();
+        Material m_FaceMaterial;
         readonly Transform m_Neck;
         readonly Transform m_Head;
         readonly Transform m_ModelRoot;
@@ -151,18 +157,36 @@ namespace KimchiBreaker.Presentation
             m_Neck = Array.Find(bones, t => t.name == "neck");
             m_Head = Array.Find(bones, t => t.name == "head");
 
+            // 재질은 FBX 가져오기 결과에 기대지 않고 원본(glTF) 설정대로 직접 만든다.
+            // 몸 = 몸 텍스처, 얼굴 = 표정 아틀라스, 포인트 = 몸 텍스처 x 캐릭터 대표색, 모두 양면.
+            Texture2D bodyTexture = Resources.Load<Texture2D>(ResourceFolder + info.Id + "_body");
+            Texture2D faceTexture = Resources.Load<Texture2D>(ResourceFolder + info.Id + "_face");
+            if (bodyTexture == null || faceTexture == null)
+            {
+                Debug.LogWarning($"[KimchiBreaker] {info.Id}: 텍스처(_body/_face)를 찾지 못했습니다. 색 없이 표시됩니다.");
+            }
+
+            var accent = new Color(((info.AccentRgb >> 16) & 0xFF) / 255f, ((info.AccentRgb >> 8) & 0xFF) / 255f, (info.AccentRgb & 0xFF) / 255f, 1f);
             foreach (SkinnedMeshRenderer skinned in m_Instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 skinned.updateWhenOffscreen = true; // 고개를 크게 돌려도 화면 밖 판정으로 사라지지 않게
                 Material[] materials = skinned.sharedMaterials;
+                var instances = new Material[materials.Length];
                 for (int i = 0; i < materials.Length; i++)
                 {
-                    if (materials[i] != null && materials[i].name.EndsWith("_Face", StringComparison.Ordinal))
+                    string name = materials[i] != null ? materials[i].name : string.Empty;
+                    bool isFace = name.EndsWith("_Face", StringComparison.Ordinal);
+                    bool isAccent = name.EndsWith("_Accent", StringComparison.Ordinal);
+                    instances[i] = CreateMaterial(materials[i], isFace ? faceTexture : bodyTexture, isAccent ? accent : Color.white);
+                    if (isFace)
                     {
                         m_FaceRenderer = skinned;
                         m_FaceMaterialIndex = i;
+                        m_FaceMaterial = instances[i];
                     }
                 }
+
+                skinned.sharedMaterials = instances;
             }
 
             ApplyCorrection(info, targetHeight);
@@ -368,9 +392,66 @@ namespace KimchiBreaker.Presentation
             SetExpressionImmediate(expression);
         }
 
+        /// <summary>원본 재질의 셰이더(없거나 텍스처를 못 받으면 URP Lit)로 새 재질을 만든다.</summary>
+        Material CreateMaterial(Material source, Texture texture, Color color)
+        {
+            Material material;
+            if (source != null && (source.HasProperty(s_BaseMap) || source.HasProperty(s_MainTex)))
+            {
+                material = new Material(source);
+            }
+            else
+            {
+                Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+                material = lit != null ? new Material(lit) : new Material(source != null ? source.shader : Shader.Find("Standard"));
+            }
+
+            material.name = (source != null ? source.name : "Character") + " (runtime)";
+            if (texture != null)
+            {
+                if (material.HasProperty(s_BaseMap))
+                {
+                    material.SetTexture(s_BaseMap, texture);
+                }
+
+                if (material.HasProperty(s_MainTex))
+                {
+                    material.SetTexture(s_MainTex, texture);
+                }
+            }
+
+            if (material.HasProperty(s_BaseColor))
+            {
+                material.SetColor(s_BaseColor, color);
+            }
+
+            if (material.HasProperty(s_Color))
+            {
+                material.SetColor(s_Color, color);
+            }
+
+            if (material.HasProperty(s_Cull))
+            {
+                material.SetFloat(s_Cull, (float)CullMode.Off); // 원본이 양면 재질
+            }
+
+            if (material.HasProperty(s_Metallic))
+            {
+                material.SetFloat(s_Metallic, 0f);
+            }
+
+            if (material.HasProperty(s_Smoothness))
+            {
+                material.SetFloat(s_Smoothness, 0.15f); // 원본은 반사광 없음
+            }
+
+            m_OwnedMaterials.Add(material);
+            return material;
+        }
+
         void SetExpressionImmediate(Expression expression)
         {
-            if (expression == m_Expression || m_FaceRenderer == null)
+            if (expression == m_Expression || m_FaceMaterial == null)
             {
                 return;
             }
@@ -382,10 +463,16 @@ namespace KimchiBreaker.Presentation
 
             // 얼굴 UV 는 아틀라스 왼쪽 위 칸(기본 표정)에 맞춰져 있다. 오프셋으로 다른 칸을 가리킨다.
             var scaleOffset = new Vector4(1f, 1f, column / CharacterCatalog.ExpressionColumns, -row / CharacterCatalog.ExpressionRows);
-            m_FaceRenderer.GetPropertyBlock(m_FaceBlock, m_FaceMaterialIndex);
-            m_FaceBlock.SetVector(s_BaseMapSt, scaleOffset);
-            m_FaceBlock.SetVector(s_MainTexSt, scaleOffset);
-            m_FaceRenderer.SetPropertyBlock(m_FaceBlock, m_FaceMaterialIndex);
+            var offset = new Vector2(scaleOffset.z, scaleOffset.w);
+            if (m_FaceMaterial.HasProperty(s_BaseMap))
+            {
+                m_FaceMaterial.SetTextureOffset(s_BaseMap, offset);
+            }
+
+            if (m_FaceMaterial.HasProperty(s_MainTex))
+            {
+                m_FaceMaterial.SetTextureOffset(s_MainTex, offset);
+            }
         }
 
         // ------------------------------------------------------------------ 매 프레임
@@ -493,6 +580,16 @@ namespace KimchiBreaker.Presentation
             {
                 Object.Destroy(m_ModelRoot.gameObject);
             }
+
+            foreach (Material material in m_OwnedMaterials)
+            {
+                if (material != null)
+                {
+                    Object.Destroy(material);
+                }
+            }
+
+            m_OwnedMaterials.Clear();
         }
     }
 }

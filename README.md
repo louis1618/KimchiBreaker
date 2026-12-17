@@ -188,3 +188,20 @@ Unity 안에서는 **Window → General → Test Runner → EditMode** 에서 �
 - 남현 님의 씬(InGame, Draw, Result 등)과 스크립트(재료, 손, 추첨, 스킬, UI)는 그대로 들어 있지만, 아직 혼자 하는 프로토타입이다.
   이것들을 네트워크 흐름에 연결하는 작업(재료 → `IKimchiHittable`, 추첨 연출 → `MatchNetwork` 스냅숏, 고무장갑 → 1인칭 손)은 다음 단계다.
 - 프로젝트 설정 충돌은 남현 님 쪽 값을 유지했고, 네트워크 패키지와 백그라운드 실행만 추가했다.
+
+## 9. 화면(UI)
+
+UI Toolkit 으로 만든 "김장 B급 코믹" 테마. 핑크 김장포대 · 고춧가루 빨강 · 배추 연두 · 옹기 갈색 · 양은대야 은색, 두꺼운 외곽선과 눌리는 입체 버튼.
+
+| 파일 | 역할 |
+|---|---|
+| `Assets/KimchiBreaker/Resources/KimchiBreaker/UI/GameUI.uxml` | 모든 화면의 구조(로딩, 메뉴, 진행 중, 대기실, HUD, 시작 카운트다운, 정산/결과, 추첨, 피날레, 일시 메뉴, 알림) |
+| `.../UI/KimchiUI.uss` | 스타일(색은 맨 위 `:root` 변수에서 한 번에 바꿀 수 있다) |
+| `.../UI/KimchiTheme.tss` | Unity 기본 런타임 테마 |
+| `.../UI/Fonts/` | Black Han Sans(제목/숫자), Jua(본문). 둘 다 SIL OFL 무료 글꼴, 라이선스 파일 동봉 |
+| `Scripts/Runtime/Presentation/GameUI.cs` | 화면 전환과 데이터 연결. 게임 로직은 `NetworkSession`/`MatchNetwork` 공개 API 로만 호출 |
+
+- 버튼은 키보드 포커스를 받지 않는다(게임 중 스페이스/엔터로 버튼이 눌리지 않게).
+- 이름표는 다른 플레이어 머리 위에 따라다니고, 김치를 얻으면 "+1 김치!" 와 점수칩이 튀어 오른다.
+- **에디터 없이 디자인 확인**: `python3 Tools/UIPreview/preview.py --out <폴더>` 가 같은 UXML/USS 를 브라우저로 그려
+  화면별 스크린샷을 만든다(Playwright 필요, 근사 미리보기). 좌석/칩처럼 반복되는 구조는 `Tools/UIPreview/build_uxml.py` 로 생성한다.

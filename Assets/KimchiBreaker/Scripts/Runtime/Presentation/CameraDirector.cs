@@ -22,7 +22,6 @@ namespace KimchiBreaker.Presentation
         static readonly Quaternion s_TopViewRotation = Quaternion.Euler(68f, 0f, 0f);
 
         Camera m_Camera;
-        PlayerAvatar m_ThirdPersonTarget;
         float m_MenuAngle;
 
         public Camera Camera => m_Camera;
@@ -53,25 +52,25 @@ namespace KimchiBreaker.Presentation
 
             if (match == null || !match.IsSpawned)
             {
-                SetThirdPersonTarget(null);
                 UpdateMenuOrbit(deltaTime);
                 return;
             }
 
             MatchSnapshot snapshot = match.Snapshot;
+            bool pov = false;
             switch (snapshot.Phase)
             {
                 case MatchPhase.Lobby:
-                    SetThirdPersonTarget(null);
+                    pov = false;
                     MoveTowards(s_TopViewPosition, s_TopViewRotation, deltaTime, 4f);
                     break;
 
                 case MatchPhase.RoundIntro:
-                    SetThirdPersonTarget(null);
                     if (local != null)
                     {
                         float elapsed = (float)(match.ServerNow - snapshot.PhaseStartTime);
                         float t = Mathf.Clamp01(elapsed / k_IntroZoomSeconds);
+                        pov = t >= 0.85f; // 줌인이 거의 끝나면 1인칭으로 전환
                         t = t * t * (3f - 2f * t); // 부드럽게 가속/감속
                         Transform eye = local.Eye;
                         transform.SetPositionAndRotation(
@@ -84,7 +83,7 @@ namespace KimchiBreaker.Presentation
                 case MatchPhase.Finale:
                     if (PlayerAvatar.TryGet(snapshot.MatchWinnerId, out PlayerAvatar winner))
                     {
-                        SetThirdPersonTarget(winner);
+                        pov = false;
                         Transform body = winner.transform;
                         Vector3 focus = body.position + Vector3.up * 1.4f;
                         float orbit = (float)(match.ServerNow - snapshot.PhaseStartTime) * 12f;
@@ -93,16 +92,16 @@ namespace KimchiBreaker.Presentation
                     }
                     else
                     {
-                        SetThirdPersonTarget(null);
+                        pov = false;
                         MoveTowards(s_TopViewPosition, s_TopViewRotation, deltaTime, 4f);
                     }
 
                     break;
 
                 default:
-                    SetThirdPersonTarget(null);
                     if (local != null)
                     {
+                        pov = true;
                         transform.SetPositionAndRotation(local.Eye.position, local.Eye.rotation);
                     }
                     else
@@ -111,6 +110,12 @@ namespace KimchiBreaker.Presentation
                     }
 
                     break;
+            }
+
+            // 내 캐릭터는 카메라가 실제로 내 눈에 붙어 있을 때만 숨긴다(그림자만 남김).
+            if (local != null)
+            {
+                local.SetThirdPersonView(!pov);
             }
         }
 
@@ -128,26 +133,6 @@ namespace KimchiBreaker.Presentation
             transform.SetPositionAndRotation(
                 Vector3.Lerp(transform.position, position, blend),
                 Quaternion.Slerp(transform.rotation, rotation, blend));
-        }
-
-        /// <summary>피날레 동안 승자 캐릭터가 내 캐릭터여도 전신이 보이게 한다.</summary>
-        void SetThirdPersonTarget(PlayerAvatar target)
-        {
-            if (m_ThirdPersonTarget == target)
-            {
-                return;
-            }
-
-            if (m_ThirdPersonTarget != null)
-            {
-                m_ThirdPersonTarget.SetThirdPersonView(false);
-            }
-
-            m_ThirdPersonTarget = target;
-            if (target != null)
-            {
-                target.SetThirdPersonView(true);
-            }
         }
     }
 }
