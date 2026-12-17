@@ -33,7 +33,7 @@ namespace KimchiBreaker.Presentation
 
         static readonly string[] s_Screens =
         {
-            "screen-loading", "screen-menu", "screen-busy", "screen-lobby", "screen-hud", "screen-finale", "screen-pause", "screen-fatal",
+            "screen-loading", "screen-menu", "screen-busy", "screen-lobby", "screen-charselect", "screen-hud", "screen-finale", "screen-pause", "screen-fatal",
         };
 
         // ------------------------------------------------------------------ 외부(GameBootstrap) 연결
@@ -99,6 +99,17 @@ namespace KimchiBreaker.Presentation
         readonly List<ConfettiPiece> m_Confetti = new List<ConfettiPiece>();
         bool m_FinaleActive;
 
+        // 캐릭터 선택 화면
+        CharacterShowcase m_Showcase;
+        bool m_CsOpen;
+        bool m_CsAutoOpened;
+        int m_CsIndex;
+        int m_CsPending = -1;
+        float m_CsPendingUntil;
+        float m_CsCloseAt = -1f;
+        bool m_CsDragging;
+        float m_CsPointerX;
+
         struct ConfettiPiece
         {
             public VisualElement Element;
@@ -146,6 +157,7 @@ namespace KimchiBreaker.Presentation
         void OnDestroy()
         {
             PlayerAvatar.LocalHitPerformed -= HandleLocalHit;
+            DestroyShowcase();
             foreach (UnityEngine.Object owned in m_Owned)
             {
                 if (owned != null)
@@ -247,14 +259,20 @@ namespace KimchiBreaker.Presentation
                     ShowToast("방 코드를 복사했어요!");
                 }
             });
-            B("btn-char-prev", () => StepCharacter(-1));
-            B("btn-char-next", () => StepCharacter(1));
+            B("btn-char-open", OpenCharacterSelect);
             B("btn-wins-minus", () => StepSettings(-1, 0));
             B("btn-wins-plus", () => StepSettings(1, 0));
             B("btn-time-minus", () => StepSettings(0, -15));
             B("btn-time-plus", () => StepSettings(0, 15));
             B("btn-start", PressStartOrReady);
             B("btn-leave", () => m_Session?.Leave());
+
+            // 캐릭터 선택
+            B("btn-cs-prev", () => BrowseCharacter(-1));
+            B("btn-cs-next", () => BrowseCharacter(1));
+            B("btn-cs-select", ConfirmCharacter);
+            B("btn-cs-close", () => CloseCharacterSelect());
+            BindShowcaseDrag(E("cs-view"));
 
             // 피날레
             B("btn-finale-lobby", () => MatchNetwork.Instance?.RequestReturnToLobby());
@@ -288,10 +306,13 @@ namespace KimchiBreaker.Presentation
             texture.Apply();
             m_Owned.Add(texture);
 
-            VisualElement stripes = E("loading-stripes");
-            stripes.style.backgroundImage = Background.FromTexture2D(texture);
-            stripes.style.backgroundRepeat = new BackgroundRepeat(Repeat.Repeat, Repeat.Repeat);
-            stripes.style.backgroundSize = new BackgroundSize(new Length(size), new Length(size));
+            foreach (string name in new[] { "loading-stripes", "cs-stripes" })
+            {
+                VisualElement stripes = E(name);
+                stripes.style.backgroundImage = Background.FromTexture2D(texture);
+                stripes.style.backgroundRepeat = new BackgroundRepeat(Repeat.Repeat, Repeat.Repeat);
+                stripes.style.backgroundSize = new BackgroundSize(new Length(size), new Length(size));
+            }
         }
 
         // ------------------------------------------------------------------ 매 프레임
@@ -363,6 +384,14 @@ namespace KimchiBreaker.Presentation
             }
 
             ShowSessionError();
+            if (m_Session.Status != SessionStatus.InRoom)
+            {
+                // 방을 나가면 다음 입장 때 다시 선택 화면을 띄우고, 3D 무대는 메모리에서 내린다.
+                m_CsAutoOpened = false;
+                CloseCharacterSelect();
+                DestroyShowcase();
+            }
+
             switch (m_Session.Status)
             {
                 case SessionStatus.Offline:
@@ -604,15 +633,32 @@ namespace KimchiBreaker.Presentation
             switch (snapshot.Phase)
             {
                 case MatchPhase.Lobby:
-                    ShowOnly("screen-lobby", paused ? "screen-pause" : null);
                     UpdateLobby(match, snapshot);
+                    if (!m_CsAutoOpened && match.TryGetLocalPlayer(out _))
+                    {
+                        m_CsAutoOpened = true; // 방에 들어오면 한 번 자동으로 캐릭터 선택 화면을 연다
+                        OpenCharacterSelect();
+                    }
+
+                    if (m_CsOpen)
+                    {
+                        ShowOnly("screen-lobby", "screen-charselect");
+                        UpdateCharacterSelect(match, snapshot, now);
+                    }
+                    else
+                    {
+                        ShowOnly("screen-lobby", paused ? "screen-pause" : null);
+                    }
+
                     SetFinaleActive(false);
                     break;
                 case MatchPhase.Finale:
+                    CloseCharacterSelect();
                     ShowOnly("screen-finale", paused ? "screen-pause" : null);
                     UpdateFinale(match, snapshot, deltaTime);
                     break;
                 default:
+                    CloseCharacterSelect(); // 게임이 시작되면 선택 화면을 닫는다
                     ShowOnly("screen-hud", paused ? "screen-pause" : null);
                     UpdateHud(match, snapshot, now);
                     SetFinaleActive(false);
@@ -709,6 +755,7 @@ namespace KimchiBreaker.Presentation
             {
                 SetText(L("char-name"), mine.Profile.DisplayName);
                 SetText(L("char-desc"), mine.Profile.Description);
+                E("char-swatch").style.backgroundColor = AccentColor(mine.Profile);
             }
 
             SetText(L("wins-value"), $"{snapshot.TargetWins}승");
@@ -769,24 +816,256 @@ namespace KimchiBreaker.Presentation
                 Mathf.Clamp(snapshot.RoundSeconds + seconds, GameRules.MinRoundSeconds, GameRules.MaxRoundSeconds));
         }
 
-        void StepCharacter(int step)
+        static Color AccentColor(CharacterProfile profile)
+        {
+            uint rgb = profile.AccentRgb;
+            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
+        }
+
+        // ------------------------------------------------------------------ 캐릭터 선택 화면
+
+        void OpenCharacterSelect()
         {
             MatchNetwork match = MatchNetwork.Instance;
-            if (match == null || !match.TryGetLocalPlayer(out PlayerSlot me))
+            if (m_CsOpen || match == null || !match.IsSpawned || match.Snapshot.Phase != MatchPhase.Lobby ||
+                !match.TryGetLocalPlayer(out PlayerSlot me))
+            {
+                return;
+            }
+
+            LocalControl.MenuOpen = false;
+            if (m_Showcase == null)
+            {
+                m_Showcase = CharacterShowcase.Create();
+                E("cs-view").style.backgroundImage = Background.FromRenderTexture(m_Showcase.Texture);
+            }
+
+            m_CsOpen = true;
+            m_CsPending = -1;
+            m_CsCloseAt = -1f;
+            m_CsIndex = CharacterCatalog.IsValid(me.Character) ? me.Character : 0;
+            m_Showcase.SetActive(true);
+            m_Showcase.Show(m_CsIndex);
+            PlaySwap(0);
+        }
+
+        void CloseCharacterSelect()
+        {
+            if (!m_CsOpen)
+            {
+                return;
+            }
+
+            m_CsOpen = false;
+            m_CsPending = -1;
+            m_CsCloseAt = -1f;
+            m_CsDragging = false;
+            if (m_Showcase != null)
+            {
+                m_Showcase.EndDrag();
+                m_Showcase.SetActive(false);
+            }
+        }
+
+        void DestroyShowcase()
+        {
+            if (m_Showcase != null)
+            {
+                E("cs-view").style.backgroundImage = StyleKeyword.Null;
+                Destroy(m_Showcase.gameObject);
+                m_Showcase = null;
+            }
+        }
+
+        /// <summary>화살표로 한 칸씩 넘긴다(내 화면에서만 바뀌고, 선택 버튼을 눌러야 서버에 요청한다).</summary>
+        void BrowseCharacter(int step)
+        {
+            if (!m_CsOpen || m_CsPending >= 0 || m_CsCloseAt >= 0f)
             {
                 return;
             }
 
             int count = CharacterCatalog.PlayableCount;
-            for (int i = 1; i <= count; i++)
+            m_CsIndex = ((m_CsIndex + step) % count + count) % count;
+            m_Showcase?.Show(m_CsIndex);
+            PlaySwap(step);
+        }
+
+        /// <summary>이름/설명이 화살표 방향에서 미끄러져 들어오게 한다.</summary>
+        void PlaySwap(int step)
+        {
+            string from = step < 0 ? "kb-cs-swap-left" : "kb-cs-swap-right";
+            foreach (string name in new[] { "cs-name", "cs-desc" })
             {
-                int candidate = ((me.Character + step * i) % count + count) % count;
-                if (!match.IsCharacterTakenByOther(candidate))
+                VisualElement element = E(name);
+                element.RemoveFromClassList("kb-cs-swap-left");
+                element.RemoveFromClassList("kb-cs-swap-right");
+                element.AddToClassList(from);
+                element.schedule.Execute(() => element.RemoveFromClassList(from)).StartingIn(30);
+            }
+        }
+
+        void ConfirmCharacter()
+        {
+            MatchNetwork match = MatchNetwork.Instance;
+            if (!m_CsOpen || m_CsPending >= 0 || m_CsCloseAt >= 0f || match == null || !match.TryGetLocalPlayer(out PlayerSlot me))
+            {
+                return;
+            }
+
+            if (me.Character == m_CsIndex)
+            {
+                m_Showcase?.Celebrate();
+                m_CsCloseAt = Time.unscaledTime + 0.6f;
+                return;
+            }
+
+            if (match.IsCharacterTakenByOther(m_CsIndex))
+            {
+                ShowToast("이미 다른 사람이 고른 캐릭터예요.");
+                return;
+            }
+
+            match.RequestCharacter(m_CsIndex);
+            m_CsPending = m_CsIndex;
+            m_CsPendingUntil = Time.unscaledTime + 3f;
+        }
+
+        void UpdateCharacterSelect(MatchNetwork match, MatchSnapshot snapshot, float now)
+        {
+            if (!match.TryGetLocalPlayer(out PlayerSlot me))
+            {
+                CloseCharacterSelect();
+                return;
+            }
+
+            UpdateCharacterSelectKeys();
+            if (!m_CsOpen)
+            {
+                return;
+            }
+
+            // 서버가 선택을 받아 주면 환호 후 닫고, 동시에 다른 사람이 먼저 골랐으면 알려 준다.
+            if (m_CsPending >= 0)
+            {
+                if (me.Character == m_CsPending)
                 {
-                    match.RequestCharacter(candidate);
-                    return;
+                    m_CsPending = -1;
+                    m_Showcase?.Celebrate();
+                    m_CsCloseAt = now + 1.1f;
+                }
+                else if (now > m_CsPendingUntil || match.IsCharacterTakenByOther(m_CsPending))
+                {
+                    m_CsPending = -1;
+                    ShowToast("아쉽게도 다른 사람이 먼저 골랐어요!");
                 }
             }
+
+            if (m_CsCloseAt >= 0f && now >= m_CsCloseAt)
+            {
+                CloseCharacterSelect();
+                return;
+            }
+
+            int count = CharacterCatalog.PlayableCount;
+            CharacterProfile profile = CharacterCatalog.Get(m_CsIndex);
+            SetText(L("cs-index"), $"{m_CsIndex + 1} / {count}");
+            SetText(L("cs-name"), profile.DisplayName);
+            SetText(L("cs-desc"), profile.Description);
+            E("cs-accent").style.backgroundColor = AccentColor(profile);
+
+            string owner = null;
+            for (int i = 0; i < MatchSnapshot.SlotCount; i++)
+            {
+                if (snapshot.TryGetSlot(i, out PlayerSlot slot) && slot.ClientId != me.ClientId && slot.Character == m_CsIndex)
+                {
+                    owner = slot.DisplayName;
+                    break;
+                }
+            }
+
+            bool taken = owner != null;
+            bool isMine = me.Character == m_CsIndex;
+            SetVisible(E("cs-taken"), taken);
+            SetVisible(L("cs-mine"), isMine && !taken);
+            if (taken)
+            {
+                SetText(L("cs-taken-text"), $"{owner} 님이 골랐어요");
+            }
+
+            Button select = Q<Button>("btn-cs-select");
+            bool busy = m_CsPending >= 0 || m_CsCloseAt >= 0f;
+            SetText(select, m_CsCloseAt >= 0f ? "결정!" : m_CsPending >= 0 ? "고르는 중..." : taken ? "선택할 수 없어요" : isMine ? "이대로 할게요!" : "이 캐릭터로 할래요!");
+            select.SetEnabled(!taken && !busy);
+            Q<Button>("btn-cs-prev").SetEnabled(!busy);
+            Q<Button>("btn-cs-next").SetEnabled(!busy);
+
+            for (int i = 0; i < count && i < 6; i++)
+            {
+                VisualElement dot = E("cs-dot" + i);
+                SetClass(dot, "kb-cs-dot--active", i == m_CsIndex);
+                SetClass(dot, "kb-cs-dot--mine", i == me.Character);
+                SetClass(dot, "kb-cs-dot--taken", i != me.Character && match.IsCharacterTakenByOther(i));
+            }
+        }
+
+        void UpdateCharacterSelectKeys()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame)
+            {
+                BrowseCharacter(-1);
+            }
+            else if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame)
+            {
+                BrowseCharacter(1);
+            }
+            else if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+            {
+                ConfirmCharacter();
+            }
+        }
+
+        /// <summary>무대 칸을 마우스로 끌면 캐릭터가 돈다.</summary>
+        void BindShowcaseDrag(VisualElement view)
+        {
+            view.RegisterCallback<PointerDownEvent>(e =>
+            {
+                m_CsDragging = true;
+                m_CsPointerX = e.position.x;
+                view.CapturePointer(e.pointerId);
+            });
+            view.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (!m_CsDragging || !view.HasPointerCapture(e.pointerId))
+                {
+                    return;
+                }
+
+                float delta = e.position.x - m_CsPointerX;
+                m_CsPointerX = e.position.x;
+                m_Showcase?.Drag(delta);
+            });
+            view.RegisterCallback<PointerUpEvent>(e =>
+            {
+                if (view.HasPointerCapture(e.pointerId))
+                {
+                    view.ReleasePointer(e.pointerId);
+                }
+
+                m_CsDragging = false;
+                m_Showcase?.EndDrag();
+            });
+            view.RegisterCallback<PointerCaptureOutEvent>(_ =>
+            {
+                m_CsDragging = false;
+                m_Showcase?.EndDrag();
+            });
         }
 
         // ------------------------------------------------------------------ 인게임 HUD
@@ -844,7 +1123,7 @@ namespace KimchiBreaker.Presentation
                     break;
             }
 
-            SetText(L("round-label"), $"{snapshot.RoundNumber} 라운드 · {snapshot.TargetWins}승 선승");
+            SetText(L("round-label"), $"{snapshot.RoundNumber} 라운드 | {snapshot.TargetWins}승 선승");
 
             bool playing = snapshot.Phase == MatchPhase.RoundPlaying;
             SetVisible(E("crosshair"), playing);
@@ -874,7 +1153,7 @@ namespace KimchiBreaker.Presentation
             if (SkillCatalog.IsActive(mine.Skill))
             {
                 SetText(L("active-name"), SkillCatalog.DisplayName(mine.Skill));
-                SetText(L("active-type"), mine.ActiveSkillUsed ? "액티브 스킬 · 사용함" : "액티브 스킬 · 1회");
+                SetText(L("active-type"), mine.ActiveSkillUsed ? "액티브 스킬 | 사용함" : "액티브 스킬 | 1회");
                 SetClass(E("skill-active"), "kb-skill--used", mine.ActiveSkillUsed);
             }
 
@@ -987,7 +1266,8 @@ namespace KimchiBreaker.Presentation
 
         void UpdateResultPanel(MatchSnapshot snapshot)
         {
-            bool show = snapshot.Phase == MatchPhase.RoundSettlement || snapshot.Phase == MatchPhase.RoundResult;
+            // 정산 중에는 3D 연출(번호표가 장독대로 날아감)을 보여 주고, 표는 결과 단계에서 띄운다.
+            bool show = snapshot.Phase == MatchPhase.RoundResult;
             SetVisible(E("result-panel"), show);
             if (!show)
             {
@@ -1017,7 +1297,7 @@ namespace KimchiBreaker.Presentation
                 return aWin != bWin ? (aWin ? -1 : 1) : a.Seat.CompareTo(b.Seat);
             });
 
-            SetText(L("result-title"), snapshot.Phase == MatchPhase.RoundSettlement ? "정산 중!" : "라운드 결과");
+            SetText(L("result-title"), "라운드 결과");
             SetText(L("result-sub"), snapshot.TryFindPlayer(snapshot.RoundWinnerId, out PlayerSlot winner)
                 ? $"이번 라운드 승리: {winner.DisplayName}"
                 : "이번 라운드는 승자가 없어요");
@@ -1057,43 +1337,56 @@ namespace KimchiBreaker.Presentation
             SetText(L("result-footer"), footer);
         }
 
+        /// <summary>
+        /// 정산/추첨 중계 화면. 가운데의 3D 연출(<see cref="LotteryStage"/>)을 가리지 않도록 위(제목)와 아래(자막, 당첨 카드)에만 띄운다.
+        /// </summary>
         void UpdateLotteryPanel(MatchNetwork match, MatchSnapshot snapshot)
         {
-            bool show = snapshot.Phase == MatchPhase.Lottery;
-            SetVisible(E("lottery-panel"), show);
-            if (!show)
+            bool settlement = snapshot.Phase == MatchPhase.RoundSettlement;
+            bool lottery = snapshot.Phase == MatchPhase.Lottery;
+            SetVisible(E("lottery-panel"), settlement || lottery);
+            if (!settlement && !lottery)
             {
                 return;
             }
 
-            double duration = snapshot.HasDeadline ? snapshot.PhaseEndTime - snapshot.PhaseStartTime : 0.0;
-            double elapsed = match.ServerNow - snapshot.PhaseStartTime;
-            bool revealed = duration <= 0.0 || elapsed >= duration * LotteryWarrior.RevealFraction;
+            Label caption = L("stage-caption");
+            VisualElement reveal = E("lottery-reveal");
+            if (settlement)
+            {
+                SetText(L("stage-title"), "정산! 김치 1개 = 번호표 1장");
+                SetText(L("lottery-jar"), snapshot.TotalTickets > 0 ? $"번호표 {snapshot.TotalTickets}장이 장독대로 쏙쏙!" : "이번 라운드는 번호표가 없어요");
+                SetText(caption, snapshot.TryFindPlayer(snapshot.RoundWinnerId, out PlayerSlot roundWinner)
+                    ? $"라운드 승리: {roundWinner.DisplayName}!"
+                    : "이번 라운드는 승자가 없어요");
+                SetVisible(caption, true);
+                caption.style.scale = new Scale(Vector2.one);
+                SetClass(reveal, "kb-stage-reveal--hidden", true);
+                return;
+            }
+
+            SetText(L("stage-title"), "김치전사의 추첨!");
+            SetText(L("lottery-jar"), $"장독대 속 번호표 {snapshot.TotalTickets}장");
+            bool revealed = LotteryStage.IsRevealed(snapshot, match.ServerNow);
             bool hasWinner = snapshot.WinningTicket > 0 && snapshot.TryFindPlayer(snapshot.LotteryWinnerId, out _);
 
-            SetText(L("lottery-jar"), $"장독대 속 번호표 {snapshot.TotalTickets}장");
-            SetClass(E("ticket"), "kb-ticket--hidden", !revealed || !hasWinner);
-            SetVisible(E("ticket"), snapshot.TotalTickets > 0);
-            SetText(L("ticket-number"), revealed && hasWinner ? snapshot.WinningTicket.ToString() : "?");
-
-            if (snapshot.TotalTickets == 0)
+            if (snapshot.TotalTickets == 0 || !revealed || !hasWinner)
             {
-                SetText(L("lottery-winner"), "번호표가 없어 이번 추첨은 쉬어갑니다");
-                SetVisible(E("reward"), false);
+                SetVisible(caption, true);
+                SetClass(reveal, "kb-stage-reveal--hidden", true);
+                bool waiting = snapshot.TotalTickets > 0 && !revealed;
+                SetText(caption, snapshot.TotalTickets == 0 ? "번호표가 없어 이번 추첨은 쉬어갑니다" : waiting ? "두근두근..." : "꽝! 다음 기회에");
+                float pulse = waiting ? 1f + Mathf.Sin(Time.unscaledTime * 7f) * 0.05f : 1f;
+                caption.style.scale = new Scale(new Vector2(pulse, pulse));
                 return;
             }
 
-            if (!revealed || !hasWinner)
-            {
-                SetText(L("lottery-winner"), "두근두근...");
-                SetVisible(E("reward"), false);
-                return;
-            }
-
+            SetVisible(caption, false);
+            SetClass(reveal, "kb-stage-reveal--hidden", false);
+            SetText(L("ticket-number"), snapshot.WinningTicket.ToString());
             snapshot.TryFindPlayer(snapshot.LotteryWinnerId, out PlayerSlot lucky);
             bool isMe = lucky.ClientId == match.NetworkManager.LocalClientId;
             SetText(L("lottery-winner"), isMe ? "내가 당첨됐어요!" : $"{lucky.DisplayName} 님 당첨!");
-            SetVisible(E("reward"), true);
             bool passive = SkillCatalog.IsPassive(snapshot.LotterySkill);
             SetText(L("reward-type"), passive ? "다음 라운드 패시브 스킬" : "다음 라운드 액티브 스킬 (1회)");
             SetText(L("reward-icon-text"), passive ? "P" : "1회");
@@ -1205,6 +1498,12 @@ namespace KimchiBreaker.Presentation
 
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
+                if (m_CsOpen)
+                {
+                    CloseCharacterSelect(); // 캐릭터 선택 화면에서는 Esc 가 "돌아가기"
+                    return;
+                }
+
                 LocalControl.MenuOpen = !LocalControl.MenuOpen;
             }
         }

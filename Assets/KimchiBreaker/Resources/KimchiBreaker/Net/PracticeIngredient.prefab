@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 352523330800092917}
   - component: {fileID: 1103211287580040975}
   - component: {fileID: 1078520567530893901}
-  - component: {fileID: 710444792007079871}
+  - component: {fileID: 109075657565239153}
   - component: {fileID: 341837946934253170}
   - component: {fileID: 879016354625389287}
   - component: {fileID: 146824040792231528}
@@ -85,8 +85,8 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!135 &710444792007079871
-SphereCollider:
+--- !u!136 &109075657565239153
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -103,8 +103,10 @@ SphereCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 0.35
+  serializedVersion: 2
+  m_Radius: 0.24
+  m_Height: 0.8
+  m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &341837946934253170
 MonoBehaviour:

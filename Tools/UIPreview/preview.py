@@ -141,7 +141,10 @@ class Doc:
         return e
 
 
-SCREENS = ["screen-loading", "screen-menu", "screen-busy", "screen-lobby", "screen-hud", "screen-finale", "screen-pause", "screen-fatal"]
+SCREENS = ["screen-loading", "screen-menu", "screen-busy", "screen-lobby", "screen-charselect", "screen-hud", "screen-finale", "screen-pause", "screen-fatal"]
+
+# 캐릭터 선택 무대 대신 쓸 그림(--showcase). Unity 에서는 CharacterShowcase 의 렌더 텍스처가 들어간다.
+SHOWCASE_IMAGE = None
 
 
 def only(doc, *visible):
@@ -215,6 +218,7 @@ def scene_lobby(doc):
         doc.text("seat%d-ready" % i, "준비 완료" if ready else "대기 중")
         if ready:
             doc.add_class("seat%d-ready" % i, "kb-ready--on")
+    doc.style("char-swatch", "background-color:#4EA8DE")
     doc.text("char-name", "부녀회장 아줌마")
     doc.text("char-desc", "거대 썬캡 + 형광 등산복. 챙이 시선 방향을 알려 준다.")
     doc.get("btn-start").set("text", "준비 완료!")
@@ -290,11 +294,31 @@ def scene_result(doc):
     doc.text("result-footer", "다음 라운드 스킬: 배추도사 - 양념 폭탄")
 
 
-def scene_lottery(doc):
+def stage_common(doc):
     hud_common(doc)
     doc.remove_class("lottery-panel", "kb-hidden")
     for name in ("skill-passive", "skill-active", "crosshair", "kimchi-pop"):
         doc.hide(name)
+
+
+def scene_settlement(doc):
+    stage_common(doc)
+    doc.text("stage-title", "정산! 김치 1개 = 번호표 1장")
+    doc.text("lottery-jar", "번호표 20장이 장독대로 쏙쏙!")
+    doc.text("stage-caption", "라운드 승리: 막타장인!")
+    doc.add_class("lottery-reveal", "kb-stage-reveal--hidden")
+
+
+def scene_lottery_suspense(doc):
+    stage_common(doc)
+    doc.text("lottery-jar", "장독대 속 번호표 20장")
+    doc.text("stage-caption", "두근두근...")
+    doc.add_class("lottery-reveal", "kb-stage-reveal--hidden")
+
+
+def scene_lottery(doc):
+    stage_common(doc)
+    doc.hide("stage-caption")
     doc.text("lottery-jar", "장독대 속 번호표 20장")
     doc.text("ticket-number", "13")
     doc.text("lottery-winner", "배추도사 님 당첨!")
@@ -311,6 +335,35 @@ def scene_finale(doc):
     for _ in range(70):
         doc.child("confetti", "VisualElement", "kb-confetto",
                   style="left:%dpx;top:%dpx;rotate:%ddeg;background-color:%s" % (rnd.randint(0, 1900), rnd.randint(-20, 1000), rnd.randint(0, 360), rnd.choice(colors)))
+
+
+def charselect_common(doc):
+    scene_lobby(doc)
+    doc.remove_class("screen-charselect", "kb-hidden")
+    if SHOWCASE_IMAGE:
+        doc.style("cs-view", "background-image:url('file://%s');background-size:cover;background-position:center" % SHOWCASE_IMAGE)
+    doc.text("cs-index", "2 / 6")
+    doc.text("cs-name", "부녀회장 아줌마")
+    doc.text("cs-desc", "거대 썬캡 + 형광 등산복. 챙이 시선 방향을 알려 준다.")
+    doc.style("cs-accent", "background-color:#4EA8DE")
+    doc.add_class("cs-dot1", "kb-cs-dot--active")
+    doc.add_class("cs-dot1", "kb-cs-dot--mine")
+    doc.add_class("cs-dot0", "kb-cs-dot--taken")
+    doc.add_class("cs-dot3", "kb-cs-dot--taken")
+
+
+def scene_charselect(doc):
+    charselect_common(doc)
+    doc.hide("cs-taken")
+    doc.get("btn-cs-select").set("text", "이대로 할게요!")
+
+
+def scene_charselect_taken(doc):
+    charselect_common(doc)
+    doc.hide("cs-mine")
+    doc.text("cs-taken-text", "김장고수 님이 골랐어요")
+    doc.get("btn-cs-select").set("text", "선택할 수 없어요")
+    doc.style("btn-cs-select", "opacity:0.75;background-color:#9AA3AB;color:#EEF1F3")
 
 
 def scene_pause(doc):
@@ -332,10 +385,14 @@ SCENES = {
     "busy": scene_busy,
     "toast": scene_toast,
     "lobby": scene_lobby,
+    "charselect": scene_charselect,
+    "charselect_taken": scene_charselect_taken,
     "intro": scene_intro,
     "hud": scene_hud,
     "hud_danger": scene_hud_danger,
     "result": scene_result,
+    "settlement": scene_settlement,
+    "lottery_suspense": scene_lottery_suspense,
     "lottery": scene_lottery,
     "finale": scene_finale,
     "pause": scene_pause,
@@ -346,7 +403,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     parser.add_argument("--scene", nargs="*")
+    parser.add_argument("--showcase", help="캐릭터 선택 무대 자리에 넣을 그림(PNG)")
     args = parser.parse_args()
+    global SHOWCASE_IMAGE
+    SHOWCASE_IMAGE = os.path.abspath(args.showcase) if args.showcase else None
     os.makedirs(args.out, exist_ok=True)
 
     with open(os.path.join(UI_DIR, "KimchiUI.uss"), encoding="utf-8") as f:

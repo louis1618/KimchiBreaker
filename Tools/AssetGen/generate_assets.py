@@ -120,6 +120,9 @@ def meta_text(path, guid):
         # 모델/텍스처/사운드는 GUID 만 정한다. 가져오기 설정은 Unity 가 처음 열 때 기본값과
         # AssetPostprocessor(예: CharacterImportSettings)로 채워 .meta 에 기록한다.
         return "fileFormatVersion: 2\nguid: {0}\n".format(guid)
+    if ext == ".asset":
+        return ("fileFormatVersion: 2\nguid: {0}\nNativeFormatImporter:\n  externalObjects: {{}}\n"
+                "  mainObjectFileID: 11400000\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n").format(guid)
     if ext in (".md", ".txt", ".json"):
         return ("fileFormatVersion: 2\nguid: {0}\nTextScriptImporter:\n  externalObjects: {{}}\n"
                 "  userData: \n  assetBundleName: \n  assetBundleVariant: \n").format(guid)
@@ -231,6 +234,16 @@ def sphere_collider(file_id, go_id, radius):
             "  m_Radius: {r}\n  m_Center: {{x: 0, y: 0, z: 0}}\n").format(id=file_id, go=go_id, r=radius)
 
 
+def capsule_collider(file_id, go_id, radius, height, direction):
+    return ("--- !u!136 &{id}\nCapsuleCollider:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {{fileID: 0}}\n"
+            "  m_PrefabInstance: {{fileID: 0}}\n  m_PrefabAsset: {{fileID: 0}}\n  m_GameObject: {{fileID: {go}}}\n"
+            "  m_Material: {{fileID: 0}}\n  m_IncludeLayers:\n    serializedVersion: 2\n    m_Bits: 0\n"
+            "  m_ExcludeLayers:\n    serializedVersion: 2\n    m_Bits: 0\n  m_LayerOverridePriority: 0\n"
+            "  m_IsTrigger: 0\n  m_ProvidesContacts: 0\n  m_Enabled: 1\n  serializedVersion: 2\n"
+            "  m_Radius: {r}\n  m_Height: {h}\n  m_Direction: {d}\n  m_Center: {{x: 0, y: 0, z: 0}}\n"
+            ).format(id=file_id, go=go_id, r=radius, h=height, d=direction)
+
+
 # ---------------------------------------------------------------------------
 # 프리팹
 # ---------------------------------------------------------------------------
@@ -277,13 +290,14 @@ def build_prefabs():
 
     def practice_ingredient(fid, go):
         rb = fid("Rigidbody")
-        sc = fid("SphereCollider")
+        cc = fid("CapsuleCollider")
         nt = fid("NetworkTransform")
         nr = fid("NetworkRigidbody")
         mb = fid("PracticeIngredient")
         return [
             (rb, rigidbody(rb, go)),
-            (sc, sphere_collider(sc, go, 0.35)),
+            # 배추 모양(길이 0.8m, 눕힌 방향 Z)에 맞춘 캡슐. PracticeIngredient 의 모델 크기와 같이 바꿀 것.
+            (cc, capsule_collider(cc, go, 0.24, 0.8, 2)),
             (nt, mono_behaviour(nt, go, NETCODE_GUIDS["NetworkTransform"])),
             (nr, mono_behaviour(nr, go, NETCODE_GUIDS["NetworkRigidbody"])),
             (mb, mono_behaviour(mb, go, script_guid("Gameplay/PracticeIngredient.cs"))),
@@ -293,6 +307,66 @@ def build_prefabs():
     written.append(write_prefab("PlayerAvatar", player_avatar))
     written.append(write_prefab("PracticeIngredient", practice_ingredient))
     return written
+
+
+# ---------------------------------------------------------------------------
+# 아트 목록(남현 님 모델/프리팹 연결)
+# ---------------------------------------------------------------------------
+ART_CATALOG_PATH = os.path.join(ROOT, "Resources", "KimchiBreaker", "ArtCatalog.asset")
+FBX_ROOT_FILE_ID = 919132149155446097  # 모델(.fbx) 최상위 GameObject 의 고정 fileID
+
+
+def asset_ref(relative_path, file_id, ref_type):
+    """다른 에셋 참조. 에셋/메타가 없으면 빈 참조(게임은 기본 도형으로 대신한다)."""
+    path = os.path.join(PROJECT, relative_path)
+    guid = read_guid(path) if os.path.isfile(path) else None
+    if guid is None or file_id is None:
+        print("  [경고] 아트 에셋을 찾지 못해 비워 둠: " + relative_path)
+        return "{fileID: 0}"
+    return "{{fileID: {0}, guid: {1}, type: {2}}}".format(file_id, guid, ref_type)
+
+
+def prefab_root_file_id(relative_path):
+    """프리팹 최상위 GameObject 의 fileID(부모가 없는 Transform 의 GameObject)."""
+    path = os.path.join(PROJECT, relative_path)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    for block in text.split("--- !u!")[1:]:
+        if block.startswith("4 &") and "m_Father: {fileID: 0}" in block:
+            m = re.search(r"m_GameObject: \{fileID: (-?\d+)\}", block)
+            if m:
+                return int(m.group(1))
+    return None
+
+
+def build_art_catalog():
+    script = script_guid("Presentation/ArtCatalog.cs")
+    jar_materials = [
+        "Assets/3d_models/SkillJar/Jar_ThickBase.mat",
+        "Assets/3d_models/SkillJar/Jar_DirtyGlass.mat",
+        "Assets/3d_models/SkillJar/Jar_ThickRim.mat",
+        "Assets/3d_models/SkillJar/Jar_InnerGlass.mat",
+    ]
+    hands = "Assets/Prefabs/LocalRubberGloveHands.prefab"
+    text = HEADER
+    text += ("--- !u!114 &11400000\nMonoBehaviour:\n  m_ObjectHideFlags: 0\n  m_CorrespondingSourceObject: {fileID: 0}\n"
+             "  m_PrefabInstance: {fileID: 0}\n  m_PrefabAsset: {fileID: 0}\n  m_GameObject: {fileID: 0}\n"
+             "  m_Enabled: 1\n  m_EditorHideFlags: 0\n")
+    text += "  m_Script: {{fileID: 11500000, guid: {0}, type: 3}}\n".format(script)
+    text += "  m_Name: ArtCatalog\n  m_EditorClassIdentifier: \n"
+    text += "  KimjangMat: {0}\n".format(asset_ref("Assets/3d_models/KimjangMat.fbx", FBX_ROOT_FILE_ID, 3))
+    text += "  NapaCabbage: {0}\n".format(asset_ref("Assets/3d_models/NapaCabbage.fbx", FBX_ROOT_FILE_ID, 3))
+    text += "  SkillJar: {0}\n".format(asset_ref("Assets/3d_models/SkillJar/SkillJar.fbx", FBX_ROOT_FILE_ID, 3))
+    text += "  SkillJarMaterials:\n"
+    for material in jar_materials:
+        text += "  - {0}\n".format(asset_ref(material, 2100000, 2))
+    text += "  FirstPersonHands: {0}\n".format(asset_ref(hands, prefab_root_file_id(hands), 3))
+    os.makedirs(os.path.dirname(ART_CATALOG_PATH), exist_ok=True)
+    with open(ART_CATALOG_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    return ART_CATALOG_PATH
 
 
 # ---------------------------------------------------------------------------
@@ -332,11 +406,20 @@ def build_scene():
 
 
 def update_build_settings():
+    """Main 씬을 빌드 목록 맨 앞(시작 씬)에 둔다. 다른 씬(팀원 씬 등)은 순서와 켜짐 상태를 그대로 둔다."""
     path = os.path.join(PROJECT, "ProjectSettings", "EditorBuildSettings.asset")
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    scene_entry = "  m_Scenes:\n  - enabled: 1\n    path: {0}\n    guid: {1}\n".format(rel(SCENE_PATH), guid_for(SCENE_PATH))
-    text = re.sub(r"  m_Scenes:\n(  - enabled: \d\n    path: [^\n]*\n    guid: [0-9a-f]*\n)*", scene_entry, text)
+    entry_re = r"  - enabled: \d\n    path: [^\n]*\n    guid: [0-9a-f]*\n"
+    block = re.search(r"  m_Scenes:\n((?:" + entry_re + r")*)", text)
+    if block is None:
+        print("  [경고] EditorBuildSettings.asset 형식을 알 수 없어 건드리지 않음")
+        return
+    main_path = rel(SCENE_PATH)
+    others = [e for e in re.findall(entry_re, block.group(1)) if ("path: " + main_path + "\n") not in e]
+    main_entry = "  - enabled: 1\n    path: {0}\n    guid: {1}\n".format(main_path, guid_for(SCENE_PATH))
+    replacement = "  m_Scenes:\n" + main_entry + "".join(others)
+    text = text[:block.start()] + replacement + text[block.end():]
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
@@ -344,13 +427,23 @@ def update_build_settings():
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--skip-content", action="store_true", help="프리팹/씬은 건드리지 않고 .meta 만 만든다")
+    parser.add_argument("--art-only", action="store_true", help="아트 목록(ArtCatalog.asset)과 .meta 만 다시 만든다")
     args = parser.parse_args()
+
+    if args.art_only:
+        created = []
+        ensure_metas(ROOT, created)
+        build_art_catalog()
+        ensure_metas(ROOT, created)
+        print("ArtCatalog.asset 갱신, 새로 만든 .meta {0}개".format(len(created)))
+        return 0
 
     created = []
     # 스크립트 GUID 를 먼저 확정해야 프리팹/씬이 올바른 스크립트를 가리킨다.
     ensure_metas(ROOT, created)
     if not args.skip_content:
         build_prefabs()
+        build_art_catalog()
         build_scene()
         ensure_metas(ROOT, created)
         update_build_settings()

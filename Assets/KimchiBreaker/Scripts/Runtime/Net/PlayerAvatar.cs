@@ -314,15 +314,21 @@ namespace KimchiBreaker.Net
 
                     break;
 
+                case MatchPhase.RoundSettlement:
                 case MatchPhase.RoundResult:
                     m_Visuals.SetBaseAnim(roundWinner ? CharacterAnim.Cheer : CharacterAnim.Idle);
                     m_Visuals.SetBaseExpression(roundWinner ? Expression.Excited : Expression.Angry);
                     break;
 
                 case MatchPhase.Lottery:
-                    m_Visuals.SetBaseAnim(CharacterAnim.Idle);
-                    m_Visuals.SetBaseExpression(snapshot.LotteryWinnerId == OwnerClientId ? Expression.Excited : Expression.Focus);
+                {
+                    // 발표 전에는 모두 숨죽여 보고, 발표 순간 당첨자는 환호, 나머지는 깜짝 놀란다.
+                    bool revealed = LotteryStage.IsRevealed(snapshot, match.ServerNow);
+                    bool lucky = revealed && snapshot.LotteryWinnerId == OwnerClientId;
+                    m_Visuals.SetBaseAnim(lucky ? CharacterAnim.Cheer : CharacterAnim.Idle);
+                    m_Visuals.SetBaseExpression(!revealed ? Expression.Focus : lucky ? Expression.Excited : Expression.Surprised);
                     break;
+                }
 
                 default:
                     m_Visuals.SetBaseAnim(locomotion);

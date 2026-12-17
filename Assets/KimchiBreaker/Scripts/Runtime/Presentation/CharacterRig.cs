@@ -81,6 +81,9 @@ namespace KimchiBreaker.Presentation
 
         public string Id { get; }
 
+        /// <summary>방향/크기 보정이 들어간 캐릭터 최상위(이 아래에 모델이 있다). 레이어 지정, 위치 연출용.</summary>
+        public Transform Root => m_ModelRoot;
+
         /// <summary>시선 각도(도, 양수면 아래). 애니메이션 위에 더해진다.</summary>
         public float LookPitch { get; set; }
 

@@ -112,8 +112,8 @@ namespace KimchiBreaker.Presentation
             RuntimeVisuals.SetVisible(m_HeadRenderer, primitives);
             RuntimeVisuals.SetVisible(m_Nose, primitives);
 
-            // 장갑 손: 1인칭에서는 항상, 3인칭에서는 모델이 없을 때만(모델은 자기 손이 있다)
-            bool gloves = m_FirstPerson || m_Rig == null;
+            // 장갑 손: 1인칭에서는 카메라에 붙은 고무장갑 모델이 없을 때만, 3인칭에서는 캐릭터 모델이 없을 때만(모델은 자기 손이 있다)
+            bool gloves = m_FirstPerson ? !FirstPersonHands.Active : m_Rig == null;
             RuntimeVisuals.SetVisible(m_LeftGlove, gloves);
             RuntimeVisuals.SetVisible(m_RightGlove, gloves);
 

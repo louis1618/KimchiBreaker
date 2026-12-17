@@ -148,13 +148,13 @@ UXML = f'''<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIE
                         <ui:VisualElement class="kb-card">
                             <ui:Label text="내 캐릭터" class="kb-section-label" />
                             <ui:VisualElement class="kb-char-row">
-                                <ui:Button name="btn-char-prev" class="kb-button kb-button--icon"><ui:VisualElement class="kb-chevron kb-chevron--left" /></ui:Button>
+                                <ui:VisualElement name="char-swatch" class="kb-char-swatch" />
                                 <ui:VisualElement class="kb-char-info">
                                     <ui:Label name="char-name" text="김장 할머니" class="kb-char-name" />
                                     <ui:Label name="char-desc" text="뽀글 파마 + 꽃조끼 + 몸빼. 김장 숙련자." class="kb-char-desc" />
                                 </ui:VisualElement>
-                                <ui:Button name="btn-char-next" class="kb-button kb-button--icon"><ui:VisualElement class="kb-chevron kb-chevron--right" /></ui:Button>
                             </ui:VisualElement>
+                            <ui:Button name="btn-char-open" text="캐릭터 고르기" class="kb-button kb-button--small kb-char-open" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement class="kb-card-shadow">
@@ -193,7 +193,7 @@ UXML = f'''<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIE
                     <ui:VisualElement name="timer" class="kb-timer">
                         <ui:Label name="timer-text" text="1:30" class="kb-timer-text" />
                     </ui:VisualElement>
-                    <ui:Label name="round-label" text="1 라운드 · 5승 선승" class="kb-round-label" />
+                    <ui:Label name="round-label" text="1 라운드 | 5승 선승" class="kb-round-label" />
                 </ui:VisualElement>
                 <ui:VisualElement class="kb-chips kb-chips--right" picking-mode="Ignore">{chip(2)}{chip(3)}
                 </ui:VisualElement>
@@ -237,22 +237,30 @@ UXML = f'''<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIE
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement name="lottery-panel" class="kb-center" picking-mode="Ignore">
-                <ui:VisualElement class="kb-card-shadow">
-                    <ui:VisualElement class="kb-card kb-lottery">
-                        <ui:VisualElement class="kb-ribbon"><ui:Label text="김치전사의 추첨!" class="kb-ribbon-text" /></ui:VisualElement>
-                        <ui:Label name="lottery-jar" text="장독대 속 번호표 12장" class="kb-jar-count" />
-                        <ui:VisualElement name="ticket" class="kb-ticket">
+            <!-- 정산/추첨 중계 화면: 가운데(3D 장독대와 김치전사)를 가리지 않게 위아래로만 띄운다 -->
+            <ui:VisualElement name="lottery-panel" class="kb-stage-overlay" picking-mode="Ignore">
+                <ui:VisualElement class="kb-stage-top" picking-mode="Ignore">
+                    <ui:VisualElement class="kb-ribbon kb-stage-ribbon" picking-mode="Ignore"><ui:Label name="stage-title" text="김치전사의 추첨!" class="kb-ribbon-text" /></ui:VisualElement>
+                    <ui:Label name="lottery-jar" text="장독대 속 번호표 12장" class="kb-stage-sub" />
+                </ui:VisualElement>
+                <ui:VisualElement class="kb-stage-bottom" picking-mode="Ignore">
+                    <ui:Label name="stage-caption" text="두근두근..." class="kb-stage-caption" />
+                    <ui:VisualElement name="lottery-reveal" class="kb-stage-reveal" picking-mode="Ignore">
+                        <ui:VisualElement name="ticket" class="kb-ticket kb-ticket--stage">
                             <ui:Label text="당첨 번호" class="kb-ticket-caption" />
                             <ui:Label name="ticket-number" text="7" class="kb-ticket-number" />
                         </ui:VisualElement>
-                        <ui:Label name="lottery-winner" text="두근두근..." class="kb-lottery-winner" />
-                        <ui:VisualElement name="reward" class="kb-reward">
-                            <ui:VisualElement name="reward-icon" class="kb-skill-icon"><ui:Label name="reward-icon-text" text="P" class="kb-skill-icon-text" /></ui:VisualElement>
-                            <ui:VisualElement class="kb-skill-text">
-                                <ui:Label name="reward-type" text="다음 라운드 패시브 스킬" class="kb-skill-type" />
-                                <ui:Label name="reward-name" text="불꽃 고무장갑" class="kb-skill-name" />
-                                <ui:Label name="reward-desc" text="클릭 한 번에 묻는 양념이 늘어난다." class="kb-skill-desc" />
+                        <ui:VisualElement class="kb-card-shadow">
+                            <ui:VisualElement class="kb-card kb-stage-card">
+                                <ui:Label name="lottery-winner" text="배추도사 님 당첨!" class="kb-lottery-winner" />
+                                <ui:VisualElement name="reward" class="kb-reward kb-reward--stage">
+                                    <ui:VisualElement name="reward-icon" class="kb-skill-icon"><ui:Label name="reward-icon-text" text="P" class="kb-skill-icon-text" /></ui:VisualElement>
+                                    <ui:VisualElement class="kb-skill-text">
+                                        <ui:Label name="reward-type" text="다음 라운드 패시브 스킬" class="kb-skill-type" />
+                                        <ui:Label name="reward-name" text="불꽃 고무장갑" class="kb-skill-name" />
+                                        <ui:Label name="reward-desc" text="클릭 한 번에 묻는 양념이 늘어난다." class="kb-skill-desc" />
+                                    </ui:VisualElement>
+                                </ui:VisualElement>
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
@@ -273,6 +281,51 @@ UXML = f'''<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIE
             </ui:VisualElement>
         </ui:VisualElement>
 
+
+        <!-- ============================== 캐릭터 선택 ============================== -->
+        <ui:VisualElement name="screen-charselect" class="kb-screen kb-cs">
+            <ui:VisualElement name="cs-stripes" class="kb-cs-stripes" picking-mode="Ignore" />
+            <ui:VisualElement class="kb-cs-glow" picking-mode="Ignore" />
+            <ui:VisualElement class="kb-cs-glow-2" picking-mode="Ignore" />
+            <ui:VisualElement class="kb-cs-header" picking-mode="Ignore">
+                <ui:Label text="캐릭터 선택" class="kb-cs-title" />
+                <ui:Label text="좌우 화살표로 넘겨 보고, 마음에 드는 캐릭터를 골라 주세요" class="kb-cs-sub" />
+            </ui:VisualElement>
+            <ui:VisualElement class="kb-cs-stage" picking-mode="Ignore">
+                <ui:Button name="btn-cs-prev" class="kb-button kb-cs-arrow"><ui:VisualElement class="kb-chevron kb-chevron--left kb-cs-chevron" /></ui:Button>
+                <ui:VisualElement class="kb-cs-frame-shadow">
+                    <ui:VisualElement name="cs-view" class="kb-cs-view">
+                        <ui:Label name="cs-index" text="1 / 6" class="kb-cs-index" picking-mode="Ignore" />
+                        <ui:Label name="cs-mine" text="내 캐릭터" class="kb-cs-mine" picking-mode="Ignore" />
+                        <ui:VisualElement name="cs-taken" class="kb-cs-taken" picking-mode="Ignore">
+                            <ui:Label name="cs-taken-text" text="다른 사람이 골랐어요" class="kb-cs-taken-text" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="kb-cs-plate" picking-mode="Ignore">
+                            <ui:VisualElement name="cs-accent" class="kb-cs-accent" picking-mode="Ignore" />
+                            <ui:Label name="cs-name" text="김장 할머니" class="kb-cs-name" picking-mode="Ignore" />
+                            <ui:Label name="cs-desc" text="뽀글 파마 + 꽃조끼 + 몸빼. 김장 숙련자." class="kb-cs-desc" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label text="드래그해서 돌려 보기" class="kb-cs-drag-hint" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="btn-cs-next" class="kb-button kb-cs-arrow"><ui:VisualElement class="kb-chevron kb-chevron--right kb-cs-chevron" /></ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="kb-cs-footer" picking-mode="Ignore">
+                <ui:VisualElement name="cs-dots" class="kb-cs-dots" picking-mode="Ignore">
+                    <ui:VisualElement name="cs-dot0" class="kb-cs-dot" />
+                    <ui:VisualElement name="cs-dot1" class="kb-cs-dot" />
+                    <ui:VisualElement name="cs-dot2" class="kb-cs-dot" />
+                    <ui:VisualElement name="cs-dot3" class="kb-cs-dot" />
+                    <ui:VisualElement name="cs-dot4" class="kb-cs-dot" />
+                    <ui:VisualElement name="cs-dot5" class="kb-cs-dot" />
+                </ui:VisualElement>
+                <ui:VisualElement class="kb-cs-actions" picking-mode="Ignore">
+                    <ui:Button name="btn-cs-close" text="돌아가기" class="kb-button kb-button--steel kb-cs-close" />
+                    <ui:Button name="btn-cs-select" text="이 캐릭터로 할래요!" class="kb-button kb-button--big kb-button--green kb-cs-select" />
+                </ui:VisualElement>
+                <ui:Label text="키보드: A, D 또는 방향키로 넘기기 | Enter 선택 | Esc 돌아가기" class="kb-cs-keys" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <!-- ============================== 진행 중 / 일시 메뉴 / 오류 ============================== -->
         <ui:VisualElement name="screen-busy" class="kb-screen kb-modal">
             <ui:VisualElement class="kb-card-shadow">

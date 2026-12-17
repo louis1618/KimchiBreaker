@@ -38,7 +38,7 @@ namespace KimchiBreaker.Core
             new CharacterProfile("visor", "부녀회장 아줌마", "거대 썬캡 + 형광 등산복. 챙이 시선 방향을 알려 준다.", 1.471f, 0x4EA8DE),
             new CharacterProfile("uncle", "난닝구 삼촌", "민머리 + 이마 수건 + 난닝구 배.", 1.558f, 0x6BBF59),
             new CharacterProfile("soldier", "휴가 나온 군인 아들", "까까머리 + 깔깔이 + 츄리닝. 각 잡힌 광클.", 1.584f, 0x8A9A5B),
-            new CharacterProfile("hoodie", "끌려온 중2 손주", "후드 + 한쪽 이어폰. 기본 표정이 '아 왜요…'.", 1.494f, 0x9B7EDE),
+            new CharacterProfile("hoodie", "끌려온 중2 손주", "후드 + 한쪽 이어폰. 기본 표정이 '아 왜요...'.", 1.494f, 0x9B7EDE),
             new CharacterProfile("curler", "구루프 며느리", "구루프 + 체크 앞치마.", 1.49f, 0xE07A9B),
         };
 

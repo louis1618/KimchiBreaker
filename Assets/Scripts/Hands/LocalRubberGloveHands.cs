@@ -40,7 +40,8 @@ public sealed class LocalRubberGloveHands : MonoBehaviour
         view = GetComponentInParent<Camera>();
         source = GetComponentInParent<IngredientClicker>();
         if (source != null && view != null) source.ClickPerformed += OnClick;
-        else Debug.LogWarning("[Hands] Place LocalRubberGloveHands directly under the InGame Main Camera.",this);
+        // Without an IngredientClicker the hands are driven externally through PlaySwing (network game), so only a missing camera is an error.
+        else if (view == null) Debug.LogWarning("[Hands] Place LocalRubberGloveHands directly under the InGame Main Camera.",this);
     }
     private void OnDisable()
     {

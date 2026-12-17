@@ -105,7 +105,7 @@ namespace KimchiBreaker.Net
 
         /// <summary>온라인 서비스 미연결 안내 문구.</summary>
         public static string NotLinkedMessage => Debug.isDebugBuild
-            ? "온라인 방을 쓰려면 이 프로젝트를 Unity Cloud 에 연결해야 합니다. (Edit → Project Settings → Services, README 1장 참고)"
+            ? "온라인 방을 쓰려면 이 프로젝트를 Unity Cloud 에 연결해야 합니다. (Edit > Project Settings > Services, README 1장 참고)"
             : "온라인 서비스 설정이 빠진 빌드입니다. 개발자에게 알려 주세요.";
 
         /// <summary>온라인 기능을 쓸 수 있는지 확인하고, 아니면 안내 문구를 띄운다.</summary>

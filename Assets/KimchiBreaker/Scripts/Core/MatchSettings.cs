@@ -51,11 +51,11 @@ namespace KimchiBreaker.Core
         /// <summary>라운드 시작 연출(탑뷰 → 1인칭, 카운트다운).</summary>
         public double RoundIntroSeconds = 4.0;
 
-        /// <summary>정산(번호표 장독대 투입 연출).</summary>
-        public double SettlementSeconds = 4.0;
+        /// <summary>정산(장독대가 솟아오르고 번호표가 날아 들어가는 연출).</summary>
+        public double SettlementSeconds = 5.0;
 
-        /// <summary>김치전사 추첨 연출.</summary>
-        public double LotterySeconds = 7.0;
+        /// <summary>김치전사 추첨 연출(등장 → 섞기 → 발표). 발표 시점은 LotteryStage.RevealFraction.</summary>
+        public double LotterySeconds = 9.0;
 
         /// <summary>라운드 결과 창 표시.</summary>
         public double ResultSeconds = 6.0;
@@ -69,8 +69,8 @@ namespace KimchiBreaker.Core
             return new MatchTimings
             {
                 RoundIntroSeconds = Fix(RoundIntroSeconds, 4.0),
-                SettlementSeconds = Fix(SettlementSeconds, 4.0),
-                LotterySeconds = Fix(LotterySeconds, 7.0),
+                SettlementSeconds = Fix(SettlementSeconds, 5.0),
+                LotterySeconds = Fix(LotterySeconds, 9.0),
                 ResultSeconds = Fix(ResultSeconds, 6.0),
                 FinaleMinSeconds = Fix(FinaleMinSeconds, 5.0),
             };

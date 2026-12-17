@@ -60,7 +60,9 @@ namespace KimchiBreaker.Gameplay
             }
 
             Vector3 position = GameArena.RandomPointOnTarp(m_Random, 3.5f);
-            GameObject instance = UnityEngine.Object.Instantiate(prefab, position, Quaternion.identity);
+            // 배추가 매번 다른 방향으로 떨어지게(살짝 기울여서 굴러가는 맛을 준다)
+            Quaternion rotation = Quaternion.Euler((float)(m_Random.NextDouble() * 20.0 - 10.0), (float)(m_Random.NextDouble() * 360.0), 0f);
+            GameObject instance = UnityEngine.Object.Instantiate(prefab, position, rotation);
             if (instance.TryGetComponent(out PracticeIngredient ingredient))
             {
                 ingredient.ServerConfigure(m_Random.Next(10) == 0 ? 3 : 1); // 10% 확률로 3개짜리

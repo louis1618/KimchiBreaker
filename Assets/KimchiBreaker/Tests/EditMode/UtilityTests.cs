@@ -335,8 +335,8 @@ namespace KimchiBreaker.Tests
                 FinaleMinSeconds = 2,
             }.Sanitized();
             Assert.AreEqual(4.0, timings.RoundIntroSeconds);
-            Assert.AreEqual(4.0, timings.SettlementSeconds);
-            Assert.AreEqual(7.0, timings.LotterySeconds);
+            Assert.AreEqual(5.0, timings.SettlementSeconds);
+            Assert.AreEqual(9.0, timings.LotterySeconds);
             Assert.AreEqual(600.0, timings.ResultSeconds);
             Assert.AreEqual(2.0, timings.FinaleMinSeconds);
         }
